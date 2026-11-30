@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>AGY 모델별·시간별 Usage & 쿼터 트렌드 분석 (실시간)</title>
+  <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #273449;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --safe: #10b981;
+      --caution: #f59e0b;
+      --risk: #ef4444;
+      --grid: rgba(148,163,184,0.16);
+    }
+    html[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --grid: rgba(15,23,42,0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px 16px 64px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+      gap: 14px; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.48rem; letter-spacing: -0.02em; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; color: var(--muted); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    }
+    .pill-src { color: var(--accent); }
+    .theme-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 12px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+    }
+    .banner {
+      padding: 14px 18px; border-radius: 12px; margin-bottom: 20px;
+      border: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+    }
+    .banner-safe { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.4); }
+    .banner-caution { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.4); }
+    .banner-risk { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.45); }
+    .banner strong { font-size: 0.96rem; }
+    .banner-sub { font-size: 0.83rem; color: var(--muted); margin-top: 3px; }
+    .summary-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px; margin-bottom: 20px;
+    }
+    .stat-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px;
+    }
+    .stat-box .lbl { font-size: 0.78rem; color: var(--muted); }
+    .stat-box .val { font-size: 1.25rem; font-weight: 700; margin-top: 3px; }
+    .stat-box .sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 14px; margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    }
+    .kpi-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .kpi-head h3 { margin: 0; font-size: 1.02rem; }
+    .kpi-sub { font-size: 0.76rem; color: var(--muted); }
+    .quota-block { margin-top: 12px; }
+    .quota-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.83rem; margin-bottom: 6px; gap: 6px; }
+    .bar-track {
+      position: relative; height: 10px; background: var(--surface-2); border-radius: 999px; overflow: visible;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .bar-proj {
+      position: absolute; top: -3px; width: 3px; height: 16px; background: var(--text);
+      border-radius: 2px; opacity: 0.85;
+    }
+    .quota-meta { font-size: 0.75rem; color: var(--muted); margin-top: 5px; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700;
+    }
+    .badge-safe { background: rgba(16,185,129,0.18); color: #34d399; }
+    .badge-caution { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .badge-risk { background: rgba(239,68,68,0.2); color: #f87171; }
+    html[data-theme="light"] .badge-safe { color: #047857; }
+    html[data-theme="light"] .badge-caution { color: #b45309; }
+    html[data-theme="light"] .badge-risk { color: #b91c1c; }
+    section {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; margin-bottom: 20px;
+    }
+    section h2 { margin: 0 0 12px; font-size: 1.1rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tab-btn {
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .chart-svg { width: 100%; height: auto; display: block; }
+    .grid-line { stroke: var(--grid); stroke-width: 1; }
+    .axis-lbl { fill: var(--muted); font-size: 11px; }
+    .bar-seg { transition: opacity 0.15s; cursor: pointer; }
+    .bar-seg:hover { opacity: 0.8; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 0.78rem; color: var(--muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; background: var(--surface-2); }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    td.advice { white-space: normal; min-width: 220px; color: var(--muted); font-size: 0.8rem; }
+    .pool-tag { padding: 2px 7px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; }
+    .pool-gemini { background: rgba(96,165,250,0.18); color: #60a5fa; }
+    .pool-3p { background: rgba(52,211,153,0.18); color: #34d399; }
+    .pool-argon { background: rgba(192,132,252,0.18); color: #c084fc; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .filter-bar select, .filter-bar input {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 0.82rem;
+    }
+    .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .sim-ctrl { margin-bottom: 12px; }
+    .sim-ctrl label { display: flex; justify-content: space-between; font-size: 0.83rem; margin-bottom: 5px; }
+    .sim-ctrl input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .sim-out { background: var(--surface-2); border-radius: 12px; padding: 14px; border: 1px solid var(--border); }
+    .hm-table th, .hm-table td { text-align: center; padding: 7px 5px; font-size: 0.75rem; }
+    .hm-cell { border-radius: 4px; color: var(--text); font-variant-numeric: tabular-nums; }
+    .foot { text-align: center; font-size: 0.76rem; color: var(--muted); margin-top: 24px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>AGY 모델별·시간별 Usage &amp; 쿼터 트렌드 분석</h1>
+      <div class="meta-row">
+        <span class="pill">최종 갱신: 2026-11-30 14:52 KST</span>
+        <span class="pill pill-src">토큰 기반 추정 모드 (다음 agy 턴부터 실측 쿼터 % 자동 연동)</span>
+        <span class="pill">분석 기간: 2026-11-14 - 2026-11-30 14:52 (37세션 · 3,574턴)</span>
+        <span class="pill">30분 자동 체크 · 민감정보 미포함</span>
+      </div>
+    </div>
+    <button class="theme-btn" id="themeToggle" aria-label="테마 전환">☀ / 🌙 테마</button>
+  </header>
+
+  <div class="banner banner-caution" role="status" aria-live="polite">
+    <div>
+      <strong>Gemini 풀 사용량 증가 추세 — 일상 작업은 Hydrogen(Medium), 무거운 작업만 Neon/Carbon 선별 사용 권장</strong>
+      <div class="banner-sub">
+        안전 추천: Gemini 4 Argon (Medium), Claude Sonnet 5.5 (Medium), Claude Opus 5.5 (Low)
+         | 주의/위험: Gemini 4 Neon (Medium), Gemini 4 Neon (High), Gemini 4 Carbon (Medium)
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-strip">
+    <div class="stat-box">
+      <div class="lbl">최근 5시간 호출</div>
+      <div class="val">99턴</div>
+      <div class="sub">주력: Hydrogen (Medium)</div>
+    </div>
+    <div class="stat-box">
+      <div class="lbl">최근 1주일 호출</div>
+      <div class="val">1,761턴</div>
+      <div class="sub">주력: Hydrogen (Medium)</div>
+    </div>
+    <div class="stat-box">
+      <div class="lbl">최근 1주일 순입력/출력</div>
+      <div class="val">41.94M / 1.99M</div>
+      <div class="sub">캐시 히트: 330.97M</div>
+    </div>
+    <div class="stat-box">
+      <div class="lbl">실측 쿼터 스냅샷</div>
+      <div class="val">0건</div>
+      <div class="sub">statusline.py 자동 누적</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    
+        <article class="kpi-card">
+          <div class="kpi-head">
+            <div>
+              <h3>Gemini 풀</h3>
+              <span class="kpi-sub">Hydrogen · Neon · Carbon · Flash</span>
+            </div>
+            <span class="pill pill-src">추정</span>
+          </div>
+          <div class="quota-block">
+            <div class="quota-row">
+              <span><strong>5시간 쿼터</strong> <small>(롤링 5h 기준)</small></span>
+              <span class="badge badge-safe">36.3% · 예상 58% (안전)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:36.3%;background:#10b981"></div>
+              <div class="bar-proj" style="left:57.9%" title="리셋 시점 예상 57.9%"></div>
+            </div>
+            <div class="quota-meta">번레이트 8.6%/h · 7.4시간 후 한도</div>
+          </div>
+          <div class="quota-block">
+            <div class="quota-row">
+              <span><strong>1주일 쿼터</strong> <small>(롤링 7d 기준)</small></span>
+              <span class="badge badge-caution">74.7% · 예상 87% (주의)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:74.7%;background:#f59e0b"></div>
+              <div class="bar-proj" style="left:86.7%" title="주간 리셋 시점 예상 86.7%"></div>
+            </div>
+            <div class="quota-meta">번레이트 0.25%/h · 100.8시간 후 한도</div>
+          </div>
+        </article>
+        
+        <article class="kpi-card">
+          <div class="kpi-head">
+            <div>
+              <h3>3P 풀 (외부 모델)</h3>
+              <span class="kpi-sub">Claude Opus/Sonnet · GPT-OSS</span>
+            </div>
+            <span class="pill pill-src">추정</span>
+          </div>
+          <div class="quota-block">
+            <div class="quota-row">
+              <span><strong>5시간 쿼터</strong> <small>(롤링 5h 기준)</small></span>
+              <span class="badge badge-safe">0.0% · 예상 0% (안전)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:0.0%;background:#10b981"></div>
+              <div class="bar-proj" style="left:0.0%" title="리셋 시점 예상 0.0%"></div>
+            </div>
+            <div class="quota-meta">번레이트 0.0%/h · 리셋까지 안전</div>
+          </div>
+          <div class="quota-block">
+            <div class="quota-row">
+              <span><strong>1주일 쿼터</strong> <small>(롤링 7d 기준)</small></span>
+              <span class="badge badge-safe">9.1% · 예상 9% (안전)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:9.1%;background:#10b981"></div>
+              <div class="bar-proj" style="left:9.3%" title="주간 리셋 시점 예상 9.3%"></div>
+            </div>
+            <div class="quota-meta">번레이트 0.00%/h · 리셋까지 안전</div>
+          </div>
+        </article>
+        
+        <article class="kpi-card">
+          <div class="kpi-head">
+            <div>
+              <h3>Argon 전용 풀</h3>
+              <span class="kpi-sub">Gemini 4 Argon (미사용 시 Gemini 연동)</span>
+            </div>
+            <span class="pill pill-src">추정</span>
+          </div>
+          <div class="quota-block">
+            <div class="quota-row">
+              <span><strong>5시간 쿼터</strong> <small>(롤링 5h 기준)</small></span>
+              <span class="badge badge-safe">0.0% · 예상 0% (안전)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:0.0%;background:#10b981"></div>
+              <div class="bar-proj" style="left:0.0%" title="리셋 시점 예상 0.0%"></div>
+            </div>
+            <div class="quota-meta">번레이트 0.0%/h · 리셋까지 안전</div>
+          </div>
+          <div class="quota-block">
+            <div class="quota-row">
+              <span><strong>1주일 쿼터</strong> <small>(롤링 7d 기준)</small></span>
+              <span class="badge badge-safe">0.0% · 예상 0% (안전)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:0.0%;background:#10b981"></div>
+              <div class="bar-proj" style="left:0.0%" title="주간 리셋 시점 예상 0.0%"></div>
+            </div>
+            <div class="quota-meta">번레이트 0.00%/h · 리셋까지 안전</div>
+          </div>
+        </article>
+        
+  </div>
+
+  <section>
+    <h2>시간대별·모델별 사용량 트렌드 (가중 토큰 기준)</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="t5h" role="tab" aria-selected="true">최근 5시간 (30분 단위)</button>
+      <button class="tab-btn" data-tab="t1w" role="tab" aria-selected="false">최근 1주일 (일별)</button>
+      <button class="tab-btn" data-tab="t30d" role="tab" aria-selected="false">최근 30일 추이</button>
+      <button class="tab-btn" data-tab="thm" role="tab" aria-selected="false">주간 요일×시간대 히트맵</button>
+    </div>
+    <div id="t5h" class="tab-panel active"><svg id="svg-5h" class="chart-svg" viewBox="0 0 780 230" role="img" aria-label="시간별 모델 사용량 차트">
+<line x1="56" y1="188.0" x2="764" y2="188.0" class="grid-line"/>
+<text x="48" y="192.0" text-anchor="end" class="axis-lbl">0</text>
+<line x1="56" y1="145.5" x2="764" y2="145.5" class="grid-line"/>
+<text x="48" y="149.5" text-anchor="end" class="axis-lbl">470.6K</text>
+<line x1="56" y1="103.0" x2="764" y2="103.0" class="grid-line"/>
+<text x="48" y="107.0" text-anchor="end" class="axis-lbl">941.1K</text>
+<line x1="56" y1="60.5" x2="764" y2="60.5" class="grid-line"/>
+<text x="48" y="64.5" text-anchor="end" class="axis-lbl">1.41M</text>
+<line x1="56" y1="18.0" x2="764" y2="18.0" class="grid-line"/>
+<text x="48" y="22.0" text-anchor="end" class="axis-lbl">1.88M</text>
+<text x="91.4" y="216" text-anchor="middle" class="axis-lbl">10:00</text>
+<text x="162.2" y="216" text-anchor="middle" class="axis-lbl">10:30</text>
+<rect x="212.0" y="110.4" width="42.0" height="77.6" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11:00 · Flash Worker: 가중토큰 859.1K (전체 9턴)"><title>11:00 · Flash Worker: 가중토큰 859.1K (전체 9턴)</title></rect>
+<rect x="212.0" y="85.0" width="42.0" height="25.4" rx="2" fill="#60a5fa" class="bar-seg" data-tip="11:00 · Orchestrator (Neon): 가중토큰 281.0K (전체 9턴)"><title>11:00 · Orchestrator (Neon): 가중토큰 281.0K (전체 9턴)</title></rect>
+<text x="233.0" y="216" text-anchor="middle" class="axis-lbl">11:00</text>
+<rect x="282.8" y="160.1" width="42.0" height="27.9" rx="2" fill="#60a5fa" class="bar-seg" data-tip="11:30 · Orchestrator (Neon): 가중토큰 308.6K (전체 2턴)"><title>11:30 · Orchestrator (Neon): 가중토큰 308.6K (전체 2턴)</title></rect>
+<text x="303.8" y="216" text-anchor="middle" class="axis-lbl">11:30</text>
+<rect x="353.6" y="91.1" width="42.0" height="96.9" rx="2" fill="#22d3ee" class="bar-seg" data-tip="12:00 · Flash Worker: 가중토큰 1.07M (전체 13턴)"><title>12:00 · Flash Worker: 가중토큰 1.07M (전체 13턴)</title></rect>
+<rect x="353.6" y="35.0" width="42.0" height="56.1" rx="2" fill="#22d3ee" class="bar-seg" data-tip="12:00 · Hydrogen (Medium): 가중토큰 621.1K (전체 13턴)"><title>12:00 · Hydrogen (Medium): 가중토큰 621.1K (전체 13턴)</title></rect>
+<rect x="353.6" y="18.0" width="42.0" height="17.0" rx="2" fill="#60a5fa" class="bar-seg" data-tip="12:00 · Orchestrator (Neon): 가중토큰 188.0K (전체 13턴)"><title>12:00 · Orchestrator (Neon): 가중토큰 188.0K (전체 13턴)</title></rect>
+<text x="374.6" y="216" text-anchor="middle" class="axis-lbl">12:00</text>
+<text x="445.4" y="216" text-anchor="middle" class="axis-lbl">12:30</text>
+<rect x="495.2" y="145.9" width="42.0" height="42.1" rx="2" fill="#22d3ee" class="bar-seg" data-tip="13:00 · Hydrogen (Medium): 가중토큰 466.4K (전체 2턴)"><title>13:00 · Hydrogen (Medium): 가중토큰 466.4K (전체 2턴)</title></rect>
+<text x="516.2" y="216" text-anchor="middle" class="axis-lbl">13:00</text>
+<rect x="566.0" y="134.9" width="42.0" height="53.1" rx="2" fill="#22d3ee" class="bar-seg" data-tip="13:30 · Hydrogen (Medium): 가중토큰 587.7K (전체 12턴)"><title>13:30 · Hydrogen (Medium): 가중토큰 587.7K (전체 12턴)</title></rect>
+<text x="587.0" y="216" text-anchor="middle" class="axis-lbl">13:30</text>
+<rect x="636.8" y="22.0" width="42.0" height="166.0" rx="2" fill="#22d3ee" class="bar-seg" data-tip="14:00 · Hydrogen (Medium): 가중토큰 1.84M (전체 20턴)"><title>14:00 · Hydrogen (Medium): 가중토큰 1.84M (전체 20턴)</title></rect>
+<text x="657.8" y="216" text-anchor="middle" class="axis-lbl">14:00</text>
+<rect x="707.6" y="95.2" width="42.0" height="92.8" rx="2" fill="#60a5fa" class="bar-seg" data-tip="14:30 · Neon (Medium): 가중토큰 1.03M (전체 24턴)"><title>14:30 · Neon (Medium): 가중토큰 1.03M (전체 24턴)</title></rect>
+<rect x="707.6" y="62.7" width="42.0" height="32.5" rx="2" fill="#22d3ee" class="bar-seg" data-tip="14:30 · Hydrogen (Medium): 가중토큰 359.5K (전체 24턴)"><title>14:30 · Hydrogen (Medium): 가중토큰 359.5K (전체 24턴)</title></rect>
+<text x="728.6" y="216" text-anchor="middle" class="axis-lbl">14:30</text>
+</svg></div>
+    <div id="t1w" class="tab-panel"><svg id="svg-1w" class="chart-svg" viewBox="0 0 780 230" role="img" aria-label="시간별 모델 사용량 차트">
+<line x1="56" y1="188.0" x2="764" y2="188.0" class="grid-line"/>
+<text x="48" y="192.0" text-anchor="end" class="axis-lbl">0</text>
+<line x1="56" y1="145.5" x2="764" y2="145.5" class="grid-line"/>
+<text x="48" y="149.5" text-anchor="end" class="axis-lbl">11.56M</text>
+<line x1="56" y1="103.0" x2="764" y2="103.0" class="grid-line"/>
+<text x="48" y="107.0" text-anchor="end" class="axis-lbl">23.12M</text>
+<line x1="56" y1="60.5" x2="764" y2="60.5" class="grid-line"/>
+<text x="48" y="64.5" text-anchor="end" class="axis-lbl">34.68M</text>
+<line x1="56" y1="18.0" x2="764" y2="18.0" class="grid-line"/>
+<text x="48" y="22.0" text-anchor="end" class="axis-lbl">46.24M</text>
+<rect x="85.6" y="95.4" width="42.0" height="92.6" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/24(화) · Hydrogen (Medium): 가중토큰 25.18M (전체 723턴)"><title>11/24(화) · Hydrogen (Medium): 가중토큰 25.18M (전체 723턴)</title></rect>
+<rect x="85.6" y="59.1" width="42.0" height="36.3" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/24(화) · Hydrogen (High): 가중토큰 9.89M (전체 723턴)"><title>11/24(화) · Hydrogen (High): 가중토큰 9.89M (전체 723턴)</title></rect>
+<rect x="85.6" y="27.7" width="42.0" height="31.3" rx="2" fill="#c084fc" class="bar-seg" data-tip="11/24(화) · Carbon (High): 가중토큰 8.52M (전체 723턴)"><title>11/24(화) · Carbon (High): 가중토큰 8.52M (전체 723턴)</title></rect>
+<rect x="85.6" y="18.0" width="42.0" height="9.7" rx="2" fill="#60a5fa" class="bar-seg" data-tip="11/24(화) · Neon (Medium): 가중토큰 2.65M (전체 723턴)"><title>11/24(화) · Neon (Medium): 가중토큰 2.65M (전체 723턴)</title></rect>
+<text x="106.6" y="216" text-anchor="middle" class="axis-lbl">11/24(화)</text>
+<rect x="186.7" y="148.4" width="42.0" height="39.6" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/25(수) · Hydrogen (High): 가중토큰 10.78M (전체 232턴)"><title>11/25(수) · Hydrogen (High): 가중토큰 10.78M (전체 232턴)</title></rect>
+<rect x="186.7" y="139.6" width="42.0" height="8.8" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/25(수) · Hydrogen (Medium): 가중토큰 2.38M (전체 232턴)"><title>11/25(수) · Hydrogen (Medium): 가중토큰 2.38M (전체 232턴)</title></rect>
+<text x="207.7" y="216" text-anchor="middle" class="axis-lbl">11/25(수)</text>
+<rect x="287.9" y="160.6" width="42.0" height="27.4" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/26(목) · Hydrogen (Medium): 가중토큰 7.46M (전체 141턴)"><title>11/26(목) · Hydrogen (Medium): 가중토큰 7.46M (전체 141턴)</title></rect>
+<rect x="287.9" y="154.3" width="42.0" height="6.3" rx="2" fill="#60a5fa" class="bar-seg" data-tip="11/26(목) · Neon (Medium): 가중토큰 1.70M (전체 141턴)"><title>11/26(목) · Neon (Medium): 가중토큰 1.70M (전체 141턴)</title></rect>
+<text x="308.9" y="216" text-anchor="middle" class="axis-lbl">11/26(목)</text>
+<rect x="389.0" y="157.4" width="42.0" height="30.6" rx="2" fill="#60a5fa" class="bar-seg" data-tip="11/27(금) · Neon (Medium): 가중토큰 8.32M (전체 138턴)"><title>11/27(금) · Neon (Medium): 가중토큰 8.32M (전체 138턴)</title></rect>
+<rect x="389.0" y="144.9" width="42.0" height="12.5" rx="2" fill="#f472b6" class="bar-seg" data-tip="11/27(금) · Claude Opus 5.5 (Low): 가중토큰 3.41M (전체 138턴)"><title>11/27(금) · Claude Opus 5.5 (Low): 가중토큰 3.41M (전체 138턴)</title></rect>
+<rect x="389.0" y="138.1" width="42.0" height="6.8" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/27(금) · Hydrogen (Medium): 가중토큰 1.85M (전체 138턴)"><title>11/27(금) · Hydrogen (Medium): 가중토큰 1.85M (전체 138턴)</title></rect>
+<text x="410.0" y="216" text-anchor="middle" class="axis-lbl">11/27(금)</text>
+<rect x="490.1" y="168.6" width="42.0" height="19.4" rx="2" fill="#60a5fa" class="bar-seg" data-tip="11/28(토) · Neon (Medium): 가중토큰 5.27M (전체 68턴)"><title>11/28(토) · Neon (Medium): 가중토큰 5.27M (전체 68턴)</title></rect>
+<rect x="490.1" y="168.2" width="42.0" height="1.5" rx="2" fill="#34d399" class="bar-seg" data-tip="11/28(토) · Claude Sonnet 5.5 (Medium): 가중토큰 107.3K (전체 68턴)"><title>11/28(토) · Claude Sonnet 5.5 (Medium): 가중토큰 107.3K (전체 68턴)</title></rect>
+<text x="511.1" y="216" text-anchor="middle" class="axis-lbl">11/28(토)</text>
+<text x="612.3" y="216" text-anchor="middle" class="axis-lbl">11/29(일)</text>
+<rect x="692.4" y="170.5" width="42.0" height="17.5" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/30(월) · Hydrogen (Medium): 가중토큰 4.76M (전체 152턴)"><title>11/30(월) · Hydrogen (Medium): 가중토큰 4.76M (전체 152턴)</title></rect>
+<rect x="692.4" y="158.2" width="42.0" height="12.3" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/30(월) · Flash Worker: 가중토큰 3.35M (전체 152턴)"><title>11/30(월) · Flash Worker: 가중토큰 3.35M (전체 152턴)</title></rect>
+<rect x="692.4" y="147.4" width="42.0" height="10.7" rx="2" fill="#60a5fa" class="bar-seg" data-tip="11/30(월) · Neon (Medium): 가중토큰 2.92M (전체 152턴)"><title>11/30(월) · Neon (Medium): 가중토큰 2.92M (전체 152턴)</title></rect>
+<rect x="692.4" y="138.6" width="42.0" height="8.8" rx="2" fill="#60a5fa" class="bar-seg" data-tip="11/30(월) · Orchestrator (Neon): 가중토큰 2.39M (전체 152턴)"><title>11/30(월) · Orchestrator (Neon): 가중토큰 2.39M (전체 152턴)</title></rect>
+<text x="713.4" y="216" text-anchor="middle" class="axis-lbl">11/30(월)</text>
+</svg></div>
+    <div id="t30d" class="tab-panel"><svg id="svg-30d" class="chart-svg" viewBox="0 0 780 230" role="img" aria-label="시간별 모델 사용량 차트">
+<line x1="56" y1="188.0" x2="764" y2="188.0" class="grid-line"/>
+<text x="48" y="192.0" text-anchor="end" class="axis-lbl">0</text>
+<line x1="56" y1="145.5" x2="764" y2="145.5" class="grid-line"/>
+<text x="48" y="149.5" text-anchor="end" class="axis-lbl">11.56M</text>
+<line x1="56" y1="103.0" x2="764" y2="103.0" class="grid-line"/>
+<text x="48" y="107.0" text-anchor="end" class="axis-lbl">23.12M</text>
+<line x1="56" y1="60.5" x2="764" y2="60.5" class="grid-line"/>
+<text x="48" y="64.5" text-anchor="end" class="axis-lbl">34.68M</text>
+<line x1="56" y1="18.0" x2="764" y2="18.0" class="grid-line"/>
+<text x="48" y="22.0" text-anchor="end" class="axis-lbl">46.24M</text>
+<text x="67.8" y="216" text-anchor="middle" class="axis-lbl">11/01</text>
+<text x="138.6" y="216" text-anchor="middle" class="axis-lbl">11/04</text>
+<text x="209.4" y="216" text-anchor="middle" class="axis-lbl">11/07</text>
+<text x="280.2" y="216" text-anchor="middle" class="axis-lbl">11/10</text>
+<text x="351.0" y="216" text-anchor="middle" class="axis-lbl">11/13</text>
+<rect x="366.8" y="186.6" width="15.6" height="1.5" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/14 · Hydrogen (Medium): 가중토큰 376.1K (전체 6턴)"><title>11/14 · Hydrogen (Medium): 가중토큰 376.1K (전체 6턴)</title></rect>
+<rect x="390.4" y="180.9" width="15.6" height="7.1" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/15 · Hydrogen (Medium): 가중토큰 1.94M (전체 62턴)"><title>11/15 · Hydrogen (Medium): 가중토큰 1.94M (전체 62턴)</title></rect>
+<rect x="414.0" y="163.6" width="15.6" height="24.4" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/16 · Hydrogen (Medium): 가중토큰 6.65M (전체 223턴)"><title>11/16 · Hydrogen (Medium): 가중토큰 6.65M (전체 223턴)</title></rect>
+<rect x="414.0" y="157.3" width="15.6" height="6.3" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/16 · 3.8 Flash (Tiered): 가중토큰 1.71M (전체 223턴)"><title>11/16 · 3.8 Flash (Tiered): 가중토큰 1.71M (전체 223턴)</title></rect>
+<text x="421.8" y="216" text-anchor="middle" class="axis-lbl">11/16</text>
+<rect x="437.6" y="94.5" width="15.6" height="93.5" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/17 · Hydrogen (Medium): 가중토큰 25.42M (전체 440턴)"><title>11/17 · Hydrogen (Medium): 가중토큰 25.42M (전체 440턴)</title></rect>
+<rect x="461.2" y="155.0" width="15.6" height="33.0" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/18 · Hydrogen (Medium): 가중토큰 8.96M (전체 160턴)"><title>11/18 · Hydrogen (Medium): 가중토큰 8.96M (전체 160턴)</title></rect>
+<rect x="484.8" y="160.1" width="15.6" height="27.9" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/19 · Hydrogen (Medium): 가중토큰 7.59M (전체 79턴)"><title>11/19 · Hydrogen (Medium): 가중토큰 7.59M (전체 79턴)</title></rect>
+<text x="492.6" y="216" text-anchor="middle" class="axis-lbl">11/19</text>
+<rect x="508.4" y="183.5" width="15.6" height="4.5" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/20 · Hydrogen (Medium): 가중토큰 1.22M (전체 54턴)"><title>11/20 · Hydrogen (Medium): 가중토큰 1.22M (전체 54턴)</title></rect>
+<rect x="532.0" y="151.3" width="15.6" height="36.7" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/21 · Hydrogen (Medium): 가중토큰 9.98M (전체 201턴)"><title>11/21 · Hydrogen (Medium): 가중토큰 9.98M (전체 201턴)</title></rect>
+<rect x="555.6" y="124.7" width="15.6" height="63.3" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/22 · Hydrogen (Medium): 가중토큰 17.21M (전체 383턴)"><title>11/22 · Hydrogen (Medium): 가중토큰 17.21M (전체 383턴)</title></rect>
+<text x="563.4" y="216" text-anchor="middle" class="axis-lbl">11/22</text>
+<rect x="579.2" y="116.3" width="15.6" height="71.7" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/23 · Hydrogen (High): 가중토큰 19.49M (전체 512턴)"><title>11/23 · Hydrogen (High): 가중토큰 19.49M (전체 512턴)</title></rect>
+<rect x="579.2" y="99.2" width="15.6" height="17.1" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/23 · Hydrogen (Medium): 가중토큰 4.66M (전체 512턴)"><title>11/23 · Hydrogen (Medium): 가중토큰 4.66M (전체 512턴)</title></rect>
+<rect x="579.2" y="89.0" width="15.6" height="10.1" rx="2" fill="#f472b6" class="bar-seg" data-tip="11/23 · Claude Opus 5.5 (Medium): 가중토큰 2.75M (전체 512턴)"><title>11/23 · Claude Opus 5.5 (Medium): 가중토큰 2.75M (전체 512턴)</title></rect>
+<rect x="579.2" y="79.7" width="15.6" height="9.3" rx="2" fill="#60a5fa" class="bar-seg" data-tip="11/23 · Neon (Medium): 가중토큰 2.53M (전체 512턴)"><title>11/23 · Neon (Medium): 가중토큰 2.53M (전체 512턴)</title></rect>
+<rect x="579.2" y="75.9" width="15.6" height="3.8" rx="2" fill="#34d399" class="bar-seg" data-tip="11/23 · Claude Sonnet 5.5 (Medium): 가중토큰 1.04M (전체 512턴)"><title>11/23 · Claude Sonnet 5.5 (Medium): 가중토큰 1.04M (전체 512턴)</title></rect>
+<rect x="579.2" y="72.2" width="15.6" height="3.7" rx="2" fill="#60a5fa" class="bar-seg" data-tip="11/23 · Orchestrator (Neon): 가중토큰 1.01M (전체 512턴)"><title>11/23 · Orchestrator (Neon): 가중토큰 1.01M (전체 512턴)</title></rect>
+<rect x="579.2" y="70.4" width="15.6" height="1.8" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/23 · Flash Worker: 가중토큰 498.9K (전체 512턴)"><title>11/23 · Flash Worker: 가중토큰 498.9K (전체 512턴)</title></rect>
+<rect x="579.2" y="69.2" width="15.6" height="1.5" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/23 · Hydrogen Tiered (High): 가중토큰 316.4K (전체 512턴)"><title>11/23 · Hydrogen Tiered (High): 가중토큰 316.4K (전체 512턴)</title></rect>
+<rect x="602.8" y="95.4" width="15.6" height="92.6" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/24 · Hydrogen (Medium): 가중토큰 25.18M (전체 723턴)"><title>11/24 · Hydrogen (Medium): 가중토큰 25.18M (전체 723턴)</title></rect>
+<rect x="602.8" y="59.1" width="15.6" height="36.3" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/24 · Hydrogen (High): 가중토큰 9.89M (전체 723턴)"><title>11/24 · Hydrogen (High): 가중토큰 9.89M (전체 723턴)</title></rect>
+<rect x="602.8" y="27.7" width="15.6" height="31.3" rx="2" fill="#c084fc" class="bar-seg" data-tip="11/24 · Carbon (High): 가중토큰 8.52M (전체 723턴)"><title>11/24 · Carbon (High): 가중토큰 8.52M (전체 723턴)</title></rect>
+<rect x="602.8" y="18.0" width="15.6" height="9.7" rx="2" fill="#60a5fa" class="bar-seg" data-tip="11/24 · Neon (Medium): 가중토큰 2.65M (전체 723턴)"><title>11/24 · Neon (Medium): 가중토큰 2.65M (전체 723턴)</title></rect>
+<rect x="626.4" y="148.4" width="15.6" height="39.6" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/25 · Hydrogen (High): 가중토큰 10.78M (전체 232턴)"><title>11/25 · Hydrogen (High): 가중토큰 10.78M (전체 232턴)</title></rect>
+<rect x="626.4" y="139.6" width="15.6" height="8.8" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/25 · Hydrogen (Medium): 가중토큰 2.38M (전체 232턴)"><title>11/25 · Hydrogen (Medium): 가중토큰 2.38M (전체 232턴)</title></rect>
+<text x="634.2" y="216" text-anchor="middle" class="axis-lbl">11/25</text>
+<rect x="650.0" y="160.6" width="15.6" height="27.4" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/26 · Hydrogen (Medium): 가중토큰 7.46M (전체 141턴)"><title>11/26 · Hydrogen (Medium): 가중토큰 7.46M (전체 141턴)</title></rect>
+<rect x="650.0" y="154.3" width="15.6" height="6.3" rx="2" fill="#60a5fa" class="bar-seg" data-tip="11/26 · Neon (Medium): 가중토큰 1.70M (전체 141턴)"><title>11/26 · Neon (Medium): 가중토큰 1.70M (전체 141턴)</title></rect>
+<rect x="673.6" y="157.4" width="15.6" height="30.6" rx="2" fill="#60a5fa" class="bar-seg" data-tip="11/27 · Neon (Medium): 가중토큰 8.32M (전체 138턴)"><title>11/27 · Neon (Medium): 가중토큰 8.32M (전체 138턴)</title></rect>
+<rect x="673.6" y="144.9" width="15.6" height="12.5" rx="2" fill="#f472b6" class="bar-seg" data-tip="11/27 · Claude Opus 5.5 (Low): 가중토큰 3.41M (전체 138턴)"><title>11/27 · Claude Opus 5.5 (Low): 가중토큰 3.41M (전체 138턴)</title></rect>
+<rect x="673.6" y="138.1" width="15.6" height="6.8" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/27 · Hydrogen (Medium): 가중토큰 1.85M (전체 138턴)"><title>11/27 · Hydrogen (Medium): 가중토큰 1.85M (전체 138턴)</title></rect>
+<rect x="697.2" y="168.6" width="15.6" height="19.4" rx="2" fill="#60a5fa" class="bar-seg" data-tip="11/28 · Neon (Medium): 가중토큰 5.27M (전체 68턴)"><title>11/28 · Neon (Medium): 가중토큰 5.27M (전체 68턴)</title></rect>
+<rect x="697.2" y="168.2" width="15.6" height="1.5" rx="2" fill="#34d399" class="bar-seg" data-tip="11/28 · Claude Sonnet 5.5 (Medium): 가중토큰 107.3K (전체 68턴)"><title>11/28 · Claude Sonnet 5.5 (Medium): 가중토큰 107.3K (전체 68턴)</title></rect>
+<text x="705.0" y="216" text-anchor="middle" class="axis-lbl">11/28</text>
+<rect x="744.4" y="170.5" width="15.6" height="17.5" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/30 · Hydrogen (Medium): 가중토큰 4.76M (전체 152턴)"><title>11/30 · Hydrogen (Medium): 가중토큰 4.76M (전체 152턴)</title></rect>
+<rect x="744.4" y="158.2" width="15.6" height="12.3" rx="2" fill="#22d3ee" class="bar-seg" data-tip="11/30 · Flash Worker: 가중토큰 3.35M (전체 152턴)"><title>11/30 · Flash Worker: 가중토큰 3.35M (전체 152턴)</title></rect>
+<rect x="744.4" y="147.4" width="15.6" height="10.7" rx="2" fill="#60a5fa" class="bar-seg" data-tip="11/30 · Neon (Medium): 가중토큰 2.92M (전체 152턴)"><title>11/30 · Neon (Medium): 가중토큰 2.92M (전체 152턴)</title></rect>
+<rect x="744.4" y="138.6" width="15.6" height="8.8" rx="2" fill="#60a5fa" class="bar-seg" data-tip="11/30 · Orchestrator (Neon): 가중토큰 2.39M (전체 152턴)"><title>11/30 · Orchestrator (Neon): 가중토큰 2.39M (전체 152턴)</title></rect>
+<text x="752.2" y="216" text-anchor="middle" class="axis-lbl">11/30</text>
+</svg></div>
+    <div id="thm" class="tab-panel">
+    <div class="table-wrap" role="region" aria-label="주간 요일별 시간대 히트맵" tabindex="0">
+      <table class="hm-table">
+        <thead><tr><th>요일</th><th>00시</th><th>02시</th><th>04시</th><th>06시</th><th>08시</th><th>10시</th><th>12시</th><th>14시</th><th>16시</th><th>18시</th><th>20시</th><th>22시</th></tr></thead>
+        <tbody><tr><th>월</th><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="월요일 00-02시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="월요일 02-04시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="월요일 04-06시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="월요일 06-08시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.61)" title="월요일 08-10시 · 가중토큰 5.82M">5.82M</td><td class="hm-cell" style="background:rgba(96,165,250,0.30)" title="월요일 10-12시 · 가중토큰 1.45M">1.45M</td><td class="hm-cell" style="background:rgba(96,165,250,0.42)" title="월요일 12-14시 · 가중토큰 2.94M">2.94M</td><td class="hm-cell" style="background:rgba(96,165,250,0.62)" title="월요일 14-16시 · 가중토큰 5.94M">5.94M</td><td class="hm-cell" style="background:rgba(96,165,250,0.61)" title="월요일 16-18시 · 가중토큰 5.76M">5.76M</td><td class="hm-cell" style="background:rgba(96,165,250,0.25)" title="월요일 18-20시 · 가중토큰 1.01M">1.01M</td><td class="hm-cell" style="background:rgba(96,165,250,0.92)" title="월요일 20-22시 · 가중토큰 11.73M">11.73M</td><td class="hm-cell" style="background:rgba(96,165,250,0.24)" title="월요일 22-24시 · 가중토큰 939.8K">939.8K</td></tr><tr><th>화</th><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="화요일 00-02시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="화요일 02-04시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.31)" title="화요일 04-06시 · 가중토큰 1.58M">1.58M</td><td class="hm-cell" style="background:rgba(96,165,250,0.50)" title="화요일 06-08시 · 가중토큰 3.97M">3.97M</td><td class="hm-cell" style="background:rgba(96,165,250,0.44)" title="화요일 08-10시 · 가중토큰 3.18M">3.18M</td><td class="hm-cell" style="background:rgba(96,165,250,0.61)" title="화요일 10-12시 · 가중토큰 5.76M">5.76M</td><td class="hm-cell" style="background:rgba(96,165,250,0.45)" title="화요일 12-14시 · 가중토큰 3.36M">3.36M</td><td class="hm-cell" style="background:rgba(96,165,250,0.50)" title="화요일 14-16시 · 가중토큰 4.01M">4.01M</td><td class="hm-cell" style="background:rgba(96,165,250,0.46)" title="화요일 16-18시 · 가중토큰 3.52M">3.52M</td><td class="hm-cell" style="background:rgba(96,165,250,0.48)" title="화요일 18-20시 · 가중토큰 3.76M">3.76M</td><td class="hm-cell" style="background:rgba(96,165,250,0.63)" title="화요일 20-22시 · 가중토큰 6.16M">6.16M</td><td class="hm-cell" style="background:rgba(96,165,250,0.88)" title="화요일 22-24시 · 가중토큰 10.93M">10.93M</td></tr><tr><th>수</th><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="수요일 00-02시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="수요일 02-04시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="수요일 04-06시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.24)" title="수요일 06-08시 · 가중토큰 904.6K">904.6K</td><td class="hm-cell" style="background:rgba(96,165,250,0.27)" title="수요일 08-10시 · 가중토큰 1.19M">1.19M</td><td class="hm-cell" style="background:rgba(96,165,250,0.18)" title="수요일 10-12시 · 가중토큰 416.8K">416.8K</td><td class="hm-cell" style="background:rgba(96,165,250,0.49)" title="수요일 12-14시 · 가중토큰 3.92M">3.92M</td><td class="hm-cell" style="background:rgba(96,165,250,0.56)" title="수요일 14-16시 · 가중토큰 4.94M">4.94M</td><td class="hm-cell" style="background:rgba(96,165,250,0.26)" title="수요일 16-18시 · 가중토큰 1.09M">1.09M</td><td class="hm-cell" style="background:rgba(96,165,250,0.21)" title="수요일 18-20시 · 가중토큰 638.4K">638.4K</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="수요일 20-22시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.11)" title="수요일 22-24시 · 가중토큰 58.3K">58.3K</td></tr><tr><th>목</th><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="목요일 00-02시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="목요일 02-04시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="목요일 04-06시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.33)" title="목요일 06-08시 · 가중토큰 1.87M">1.87M</td><td class="hm-cell" style="background:rgba(96,165,250,0.17)" title="목요일 08-10시 · 가중토큰 386.7K">386.7K</td><td class="hm-cell" style="background:rgba(96,165,250,0.22)" title="목요일 10-12시 · 가중토큰 716.7K">716.7K</td><td class="hm-cell" style="background:rgba(96,165,250,0.31)" title="목요일 12-14시 · 가중토큰 1.56M">1.56M</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="목요일 14-16시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.45)" title="목요일 16-18시 · 가중토큰 3.26M">3.26M</td><td class="hm-cell" style="background:rgba(96,165,250,0.29)" title="목요일 18-20시 · 가중토큰 1.36M">1.36M</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="목요일 20-22시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="목요일 22-24시 · 가중토큰 0">·</td></tr><tr><th>금</th><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="금요일 00-02시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="금요일 02-04시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="금요일 04-06시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="금요일 06-08시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.56)" title="금요일 08-10시 · 가중토큰 4.91M">4.91M</td><td class="hm-cell" style="background:rgba(96,165,250,0.27)" title="금요일 10-12시 · 가중토큰 1.23M">1.23M</td><td class="hm-cell" style="background:rgba(96,165,250,0.29)" title="금요일 12-14시 · 가중토큰 1.44M">1.44M</td><td class="hm-cell" style="background:rgba(96,165,250,0.24)" title="금요일 14-16시 · 가중토큰 900.0K">900.0K</td><td class="hm-cell" style="background:rgba(96,165,250,0.45)" title="금요일 16-18시 · 가중토큰 3.36M">3.36M</td><td class="hm-cell" style="background:rgba(96,165,250,0.32)" title="금요일 18-20시 · 가중토큰 1.73M">1.73M</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="금요일 20-22시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="금요일 22-24시 · 가중토큰 0">·</td></tr><tr><th>토</th><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="토요일 00-02시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="토요일 02-04시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="토요일 04-06시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="토요일 06-08시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="토요일 08-10시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="토요일 10-12시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="토요일 12-14시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="토요일 14-16시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.59)" title="토요일 16-18시 · 가중토큰 5.38M">5.38M</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="토요일 18-20시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="토요일 20-22시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="토요일 22-24시 · 가중토큰 0">·</td></tr><tr><th>일</th><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="일요일 00-02시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="일요일 02-04시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="일요일 04-06시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="일요일 06-08시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="일요일 08-10시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="일요일 10-12시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="일요일 12-14시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="일요일 14-16시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="일요일 16-18시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="일요일 18-20시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="일요일 20-22시 · 가중토큰 0">·</td><td class="hm-cell" style="background:rgba(96,165,250,0.04)" title="일요일 22-24시 · 가중토큰 0">·</td></tr></tbody>
+      </table>
+    </div>
+    </div>
+    <div class="legend"><span class="legend-item"><span class="dot" style="background:#22d3ee"></span>Hydrogen (Medium)</span><span class="legend-item"><span class="dot" style="background:#22d3ee"></span>Hydrogen (High)</span><span class="legend-item"><span class="dot" style="background:#60a5fa"></span>Neon (Medium)</span><span class="legend-item"><span class="dot" style="background:#c084fc"></span>Carbon (High)</span><span class="legend-item"><span class="dot" style="background:#22d3ee"></span>Flash Worker</span><span class="legend-item"><span class="dot" style="background:#f472b6"></span>Claude Opus 5.5 (Low)</span><span class="legend-item"><span class="dot" style="background:#60a5fa"></span>Orchestrator (Neon)</span><span class="legend-item"><span class="dot" style="background:#f472b6"></span>Claude Opus 5.5 (Medium)</span></div>
+  </section>
+
+  <section>
+    <h2>모델별 안전도 매트릭스 ("지금 어떤 모델을 쓰면 안전한가?")</h2>
+    <div class="filter-bar">
+      <select id="safetyPoolFilter" aria-label="풀 필터">
+        <option value="all">전체 풀</option>
+        <option value="gemini">Gemini 풀</option>
+        <option value="3p">3P 풀 (Claude)</option>
+        <option value="argon">Argon 풀</option>
+      </select>
+      <select id="safetyVerdictFilter" aria-label="판정 필터">
+        <option value="all">전체 판정</option>
+        <option value="safe">안전만 보기</option>
+        <option value="caution">주의</option>
+        <option value="risk">위험</option>
+      </select>
+    </div>
+    <div class="table-wrap" role="region" aria-label="모델별 안전도 표" tabindex="0">
+      <table id="safetyTable">
+        <thead>
+          <tr>
+            <th>모델</th><th>풀</th><th>티어</th><th class="num">상대 비용</th>
+            <th class="num">5h 예상</th><th class="num">1w 예상</th><th>판정</th><th>권장 가이드</th>
+          </tr>
+        </thead>
+        <tbody><tr data-pool="gemini" data-verdict="caution"><td><strong>Gemini 4 Hydrogen (Low)</strong></td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td>Fast</td><td class="num">0.8x</td><td class="num">48.2%</td><td class="num">81.3%</td><td><span class="badge badge-caution">주의</span></td><td class="advice">속도 조절 또는 Effort 1단계 하향 권장</td></tr><tr data-pool="gemini" data-verdict="caution"><td><strong>Gemini 4 Hydrogen (Medium)</strong></td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td>Fast</td><td class="num">1.0x</td><td class="num">51.2%</td><td class="num">83.0%</td><td><span class="badge badge-caution">주의</span></td><td class="advice">속도 조절 또는 Effort 1단계 하향 권장</td></tr><tr data-pool="gemini" data-verdict="caution"><td><strong>Gemini 4 Hydrogen (High)</strong></td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td>Fast</td><td class="num">1.4x</td><td class="num">57.1%</td><td class="num">86.3%</td><td><span class="badge badge-caution">주의</span></td><td class="advice">속도 조절 또는 Effort 1단계 하향 권장</td></tr><tr data-pool="gemini" data-verdict="caution"><td><strong>Gemini 3.8 Flash (Medium)</strong></td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td>Fast</td><td class="num">0.7x</td><td class="num">46.7%</td><td class="num">80.5%</td><td><span class="badge badge-caution">주의</span></td><td class="advice">속도 조절 또는 Effort 1단계 하향 권장</td></tr><tr data-pool="gemini" data-verdict="risk"><td><strong>Gemini 4 Neon (Medium)</strong></td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td>Flagship</td><td class="num">3.0x</td><td class="num">80.9%</td><td class="num">99.5%</td><td><span class="badge badge-risk">위험</span></td><td class="advice">리셋 전 한도 도달 예상 · 3P 풀(Claude) 또는 Hydrogen(Low/Med) 전환 필수</td></tr><tr data-pool="gemini" data-verdict="risk"><td><strong>Gemini 4 Neon (High)</strong></td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td>Flagship</td><td class="num">4.2x</td><td class="num">98.7%</td><td class="num">109.4%</td><td><span class="badge badge-risk">위험</span></td><td class="advice">리셋 전 한도 도달 예상 · 3P 풀(Claude) 또는 Hydrogen(Low/Med) 전환 필수</td></tr><tr data-pool="gemini" data-verdict="risk"><td><strong>Gemini 4 Carbon (Medium)</strong></td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td>Frontier</td><td class="num">5.5x</td><td class="num">118.1%</td><td class="num">120.2%</td><td><span class="badge badge-risk">위험</span></td><td class="advice">리셋 전 한도 도달 예상 · 3P 풀(Claude) 또는 Hydrogen(Low/Med) 전환 필수</td></tr><tr data-pool="gemini" data-verdict="risk"><td><strong>Gemini 4 Carbon (High)</strong></td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td>Frontier</td><td class="num">7.5x</td><td class="num">147.8%</td><td class="num">136.7%</td><td><span class="badge badge-risk">위험</span></td><td class="advice">리셋 전 한도 도달 예상 · 3P 풀(Claude) 또는 Hydrogen(Low/Med) 전환 필수</td></tr><tr data-pool="argon" data-verdict="safe"><td><strong>Gemini 4 Argon (Medium)</strong></td><td><span class="pool-tag pool-argon">ARGON</span></td><td>Frontier</td><td class="num">6.0x</td><td class="num">0.0%</td><td class="num">0.0%</td><td><span class="badge badge-safe">안전</span></td><td class="advice">현재 페이스 기준 리셋 전 여유 충분</td></tr><tr data-pool="3p" data-verdict="safe"><td><strong>Claude Sonnet 5.5 (Medium)</strong></td><td><span class="pool-tag pool-3p">3P</span></td><td>Flagship</td><td class="num">3.0x</td><td class="num">0.0%</td><td class="num">9.1%</td><td><span class="badge badge-safe">안전</span></td><td class="advice">3P 별도 풀 여유 · Gemini 혼잡 시 분산 추천</td></tr><tr data-pool="3p" data-verdict="safe"><td><strong>Claude Opus 5.5 (Low)</strong></td><td><span class="pool-tag pool-3p">3P</span></td><td>Frontier</td><td class="num">4.8x</td><td class="num">0.0%</td><td class="num">9.1%</td><td><span class="badge badge-safe">안전</span></td><td class="advice">3P 별도 풀 여유 · Gemini 혼잡 시 분산 추천</td></tr><tr data-pool="3p" data-verdict="safe"><td><strong>Claude Opus 5.5 (Medium)</strong></td><td><span class="pool-tag pool-3p">3P</span></td><td>Frontier</td><td class="num">6.5x</td><td class="num">0.0%</td><td class="num">9.1%</td><td><span class="badge badge-safe">안전</span></td><td class="advice">3P 별도 풀 여유 · Gemini 혼잡 시 분산 추천</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>What-If 모델 분산 시뮬레이터</h2>
+    <div class="sim-grid">
+      <div>
+        <div class="sim-ctrl">
+          <label><span>남은 기간 작업 강도 (현재 페이스 대비)</span><strong id="simLoadVal">100%</strong></label>
+          <input type="range" id="simLoad" min="30" max="200" step="10" value="100" />
+        </div>
+        <div class="sim-ctrl">
+          <label><span>상위 모델 → 경량(Hydrogen/Flash) 전환율</span><strong id="simLightVal">0%</strong></label>
+          <input type="range" id="simLight" min="0" max="100" step="5" value="0" />
+        </div>
+        <div class="sim-ctrl">
+          <label><span>Gemini 풀 → 3P 풀(Claude) 분산 비율</span><strong id="sim3pVal">0%</strong></label>
+          <input type="range" id="sim3p" min="0" max="80" step="5" value="0" />
+        </div>
+        <button class="tab-btn" id="simReset">기준값 초기화</button>
+      </div>
+      <div class="sim-out" aria-live="polite">
+        <div class="quota-block" style="margin-top:0">
+          <div class="quota-row"><span><strong>Gemini 5h 예상</strong></span><span id="simG5" class="badge badge-safe">0%</span></div>
+          <div class="bar-track"><div id="simG5Bar" class="bar-fill" style="width:0%"></div></div>
+        </div>
+        <div class="quota-block">
+          <div class="quota-row"><span><strong>Gemini 1w 예상</strong></span><span id="simG1" class="badge badge-safe">0%</span></div>
+          <div class="bar-track"><div id="simG1Bar" class="bar-fill" style="width:0%"></div></div>
+        </div>
+        <div class="quota-block">
+          <div class="quota-row"><span><strong>3P (Claude) 5h 예상</strong></span><span id="simP5" class="badge badge-safe">0%</span></div>
+          <div class="bar-track"><div id="simP5Bar" class="bar-fill" style="width:0%"></div></div>
+        </div>
+        <div class="quota-block">
+          <div class="quota-row"><span><strong>3P (Claude) 1w 예상</strong></span><span id="simP1" class="badge badge-safe">0%</span></div>
+          <div class="bar-track"><div id="simP1Bar" class="bar-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>모델별 상세 토큰·비중 집계</h2>
+    <div class="filter-bar">
+      <select id="brkPeriod" aria-label="기간 선택">
+        <option value="1w" selected>최근 1주일</option>
+        <option value="5h">최근 5시간</option>
+        <option value="all">전체 기간 (34일)</option>
+      </select>
+      <select id="brkPool" aria-label="풀 선택">
+        <option value="all">전체 풀</option>
+        <option value="gemini">Gemini</option>
+        <option value="3p">3P</option>
+        <option value="argon">Argon</option>
+      </select>
+      <input type="search" id="brkSearch" placeholder="모델명 검색..." aria-label="모델명 검색" />
+    </div>
+    <div class="table-wrap" role="region" aria-label="모델별 상세 집계 표" tabindex="0">
+      <table id="brkTable">
+        <thead>
+          <tr>
+            <th>모델</th><th>기간</th><th>풀</th><th class="num">호출 턴</th>
+            <th class="num">순 입력</th><th class="num">캐시 히트</th><th class="num">출력</th><th class="num">가중 비중</th>
+          </tr>
+        </thead>
+        <tbody><tr data-period="5h" data-pool="gemini"><td><span class="dot" style="background:#22d3ee"></span><strong>Hydrogen (Medium)</strong></td><td>최근 5시간</td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td class="num">44</td><td class="num">1.83M</td><td class="num">17.60M (91%)</td><td class="num">70.0K</td><td class="num"><strong>43.0%</strong></td></tr><tr data-period="5h" data-pool="gemini"><td><span class="dot" style="background:#22d3ee"></span><strong>Flash Worker</strong></td><td>최근 5시간</td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td class="num">31</td><td class="num">2.02M</td><td class="num">7.94M (80%)</td><td class="num">45.6K</td><td class="num"><strong>33.3%</strong></td></tr><tr data-period="5h" data-pool="gemini"><td><span class="dot" style="background:#60a5fa"></span><strong>Orchestrator (Neon)</strong></td><td>최근 5시간</td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td class="num">6</td><td class="num">110.2K</td><td class="num">1.99M (95%)</td><td class="num">14.9K</td><td class="num"><strong>12.3%</strong></td></tr><tr data-period="5h" data-pool="gemini"><td><span class="dot" style="background:#60a5fa"></span><strong>Neon (Medium)</strong></td><td>최근 5시간</td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td class="num">18</td><td class="num">105.5K</td><td class="num">866.3K (89%)</td><td class="num">37.6K</td><td class="num"><strong>11.4%</strong></td></tr><tr data-period="1w" data-pool="gemini"><td><span class="dot" style="background:#22d3ee"></span><strong>Hydrogen (Medium)</strong></td><td>최근 1주일</td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td class="num">916</td><td class="num">24.05M</td><td class="num">165.63M (87%)</td><td class="num">796.2K</td><td class="num"><strong>35.6%</strong></td></tr><tr data-period="1w" data-pool="gemini"><td><span class="dot" style="background:#22d3ee"></span><strong>Hydrogen (High)</strong></td><td>최근 1주일</td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td class="num">468</td><td class="num">10.94M</td><td class="num">110.09M (91%)</td><td class="num">667.2K</td><td class="num"><strong>28.0%</strong></td></tr><tr data-period="1w" data-pool="gemini"><td><span class="dot" style="background:#60a5fa"></span><strong>Neon (Medium)</strong></td><td>최근 1주일</td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td class="num">224</td><td class="num">2.98M</td><td class="num">33.68M (92%)</td><td class="num">325.3K</td><td class="num"><strong>18.6%</strong></td></tr><tr data-period="1w" data-pool="gemini"><td><span class="dot" style="background:#c084fc"></span><strong>Carbon (High)</strong></td><td>최근 1주일</td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td class="num">13</td><td class="num">441.7K</td><td class="num">4.98M (92%)</td><td class="num">18.9K</td><td class="num"><strong>6.9%</strong></td></tr><tr data-period="1w" data-pool="3p"><td><span class="dot" style="background:#f472b6"></span><strong>Claude Opus 5.5 (Low)</strong></td><td>최근 1주일</td><td><span class="pool-tag pool-3p">3P</span></td><td class="num">42</td><td class="num">234.0K</td><td class="num">3.52M (94%)</td><td class="num">31.0K</td><td class="num"><strong>2.8%</strong></td></tr><tr data-period="1w" data-pool="gemini"><td><span class="dot" style="background:#22d3ee"></span><strong>Flash Worker</strong></td><td>최근 1주일</td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td class="num">32</td><td class="num">2.28M</td><td class="num">7.94M (78%)</td><td class="num">70.9K</td><td class="num"><strong>2.7%</strong></td></tr><tr data-period="1w" data-pool="3p"><td><span class="dot" style="background:#f472b6"></span><strong>Claude Opus 5.5 (Medium)</strong></td><td>최근 1주일</td><td><span class="pool-tag pool-3p">3P</span></td><td class="num">7</td><td class="num">240.4K</td><td class="num">1.20M (83%)</td><td class="num">24.8K</td><td class="num"><strong>2.2%</strong></td></tr><tr data-period="1w" data-pool="gemini"><td><span class="dot" style="background:#60a5fa"></span><strong>Orchestrator (Neon)</strong></td><td>최근 1주일</td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td class="num">11</td><td class="num">372.1K</td><td class="num">2.98M (89%)</td><td class="num">31.8K</td><td class="num"><strong>1.9%</strong></td></tr><tr data-period="1w" data-pool="3p"><td><span class="dot" style="background:#34d399"></span><strong>Claude Sonnet 5.5 (Medium)</strong></td><td>최근 1주일</td><td><span class="pool-tag pool-3p">3P</span></td><td class="num">6</td><td class="num">268.5K</td><td class="num">865.5K (76%)</td><td class="num">6.5K</td><td class="num"><strong>0.9%</strong></td></tr><tr data-period="1w" data-pool="gemini"><td><span class="dot" style="background:#22d3ee"></span><strong>Hydrogen Tiered (High)</strong></td><td>최근 1주일</td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td class="num">42</td><td class="num">135.2K</td><td class="num">82.8K (38%)</td><td class="num">20.6K</td><td class="num"><strong>0.3%</strong></td></tr><tr data-period="all" data-pool="gemini"><td><span class="dot" style="background:#22d3ee"></span><strong>Hydrogen (Medium)</strong></td><td>전체 기간</td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td class="num">2,513</td><td class="num">61.76M</td><td class="num">536.49M (90%)</td><td class="num">2.56M</td><td class="num"><strong>58.6%</strong></td></tr><tr data-period="all" data-pool="gemini"><td><span class="dot" style="background:#22d3ee"></span><strong>Hydrogen (High)</strong></td><td>전체 기간</td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td class="num">541</td><td class="num">12.38M</td><td class="num">130.83M (91%)</td><td class="num">804.9K</td><td class="num"><strong>18.7%</strong></td></tr><tr data-period="all" data-pool="gemini"><td><span class="dot" style="background:#60a5fa"></span><strong>Neon (Medium)</strong></td><td>전체 기간</td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td class="num">234</td><td class="num">3.06M</td><td class="num">34.06M (92%)</td><td class="num">333.4K</td><td class="num"><strong>10.9%</strong></td></tr><tr data-period="all" data-pool="gemini"><td><span class="dot" style="background:#c084fc"></span><strong>Carbon (High)</strong></td><td>전체 기간</td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td class="num">13</td><td class="num">441.7K</td><td class="num">4.98M (92%)</td><td class="num">18.9K</td><td class="num"><strong>4.0%</strong></td></tr><tr data-period="all" data-pool="gemini"><td><span class="dot" style="background:#22d3ee"></span><strong>Flash Worker</strong></td><td>전체 기간</td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td class="num">41</td><td class="num">2.61M</td><td class="num">9.14M (78%)</td><td class="num">81.7K</td><td class="num"><strong>1.8%</strong></td></tr><tr data-period="all" data-pool="3p"><td><span class="dot" style="background:#f472b6"></span><strong>Claude Opus 5.5 (Low)</strong></td><td>전체 기간</td><td><span class="pool-tag pool-3p">3P</span></td><td class="num">42</td><td class="num">234.0K</td><td class="num">3.52M (94%)</td><td class="num">31.0K</td><td class="num"><strong>1.6%</strong></td></tr><tr data-period="all" data-pool="gemini"><td><span class="dot" style="background:#60a5fa"></span><strong>Orchestrator (Neon)</strong></td><td>전체 기간</td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td class="num">20</td><td class="num">561.4K</td><td class="num">3.96M (88%)</td><td class="num">44.3K</td><td class="num"><strong>1.6%</strong></td></tr><tr data-period="all" data-pool="3p"><td><span class="dot" style="background:#f472b6"></span><strong>Claude Opus 5.5 (Medium)</strong></td><td>전체 기간</td><td><span class="pool-tag pool-3p">3P</span></td><td class="num">7</td><td class="num">240.4K</td><td class="num">1.20M (83%)</td><td class="num">24.8K</td><td class="num"><strong>1.3%</strong></td></tr><tr data-period="all" data-pool="gemini"><td><span class="dot" style="background:#22d3ee"></span><strong>3.8 Flash (Tiered)</strong></td><td>전체 기간</td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td class="num">115</td><td class="num">429.7K</td><td class="num">6.76M (94%)</td><td class="num">150.8K</td><td class="num"><strong>0.8%</strong></td></tr><tr data-period="all" data-pool="3p"><td><span class="dot" style="background:#34d399"></span><strong>Claude Sonnet 5.5 (Medium)</strong></td><td>전체 기간</td><td><span class="pool-tag pool-3p">3P</span></td><td class="num">6</td><td class="num">268.5K</td><td class="num">865.5K (76%)</td><td class="num">6.5K</td><td class="num"><strong>0.5%</strong></td></tr><tr data-period="all" data-pool="gemini"><td><span class="dot" style="background:#22d3ee"></span><strong>Hydrogen Tiered (High)</strong></td><td>전체 기간</td><td><span class="pool-tag pool-gemini">GEMINI</span></td><td class="num">42</td><td class="num">135.2K</td><td class="num">82.8K (38%)</td><td class="num">20.6K</td><td class="num"><strong>0.1%</strong></td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="foot">
+    AGY Usage Trend Tracker · 30분 자동 집계 · 프롬프트/경로/계정 등 민감정보 비수집
+  </div>
+</div>
+
+<script>
+(function() {
+  // Theme toggle
+  var btn = document.getElementById("themeToggle");
+  btn.addEventListener("click", function() {
+    var cur = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = cur;
+    try { localStorage.setItem("theme", cur); } catch(e) {}
+  });
+
+  // Chart tabs
+  document.querySelectorAll(".tab-btn[data-tab]").forEach(function(b) {
+    b.addEventListener("click", function() {
+      document.querySelectorAll(".tab-btn[data-tab]").forEach(function(x) { x.classList.remove("active"); x.setAttribute("aria-selected","false"); });
+      document.querySelectorAll(".tab-panel").forEach(function(p) { p.classList.remove("active"); });
+      b.classList.add("active"); b.setAttribute("aria-selected","true");
+      document.getElementById(b.dataset.tab).classList.add("active");
+    });
+  });
+
+  // Safety filters
+  function filterSafety() {
+    var pf = document.getElementById("safetyPoolFilter").value;
+    var vf = document.getElementById("safetyVerdictFilter").value;
+    document.querySelectorAll("#safetyTable tbody tr").forEach(function(tr) {
+      var ok = (pf === "all" || tr.dataset.pool === pf) && (vf === "all" || tr.dataset.verdict === vf);
+      tr.style.display = ok ? "" : "none";
+    });
+  }
+  document.getElementById("safetyPoolFilter").addEventListener("change", filterSafety);
+  document.getElementById("safetyVerdictFilter").addEventListener("change", filterSafety);
+
+  // Breakdown filters
+  function filterBrk() {
+    var per = document.getElementById("brkPeriod").value;
+    var pool = document.getElementById("brkPool").value;
+    var q = document.getElementById("brkSearch").value.trim().toLowerCase();
+    document.querySelectorAll("#brkTable tbody tr").forEach(function(tr) {
+      var ok = (tr.dataset.period === per) && (pool === "all" || tr.dataset.pool === pool) && (!q || tr.textContent.toLowerCase().includes(q));
+      tr.style.display = ok ? "" : "none";
+    });
+  }
+  document.getElementById("brkPeriod").addEventListener("change", filterBrk);
+  document.getElementById("brkPool").addEventListener("change", filterBrk);
+  document.getElementById("brkSearch").addEventListener("input", filterBrk);
+  filterBrk();
+
+  // What-If simulator
+  var BASE = {"g5_used": 36.3, "g5_burn": 8.63, "g5_rem_h": 2.5, "g1_used": 74.7, "g1_burn": 0.25, "g1_rem_h": 48.0, "p5_used": 0.0, "p5_burn": 0.0, "p5_rem_h": 2.5, "p1_used": 9.1, "p1_burn": 0.0, "p1_rem_h": 48.0};
+  function setGauge(valId, barId, pct) {
+    var clamped = Math.max(0, Math.min(200, pct));
+    var el = document.getElementById(valId);
+    var bar = document.getElementById(barId);
+    var cls = clamped >= 95 ? "risk" : (clamped >= 70 ? "caution" : "safe");
+    var col = clamped >= 95 ? "#ef4444" : (clamped >= 70 ? "#f59e0b" : "#10b981");
+    el.className = "badge badge-" + cls;
+    el.textContent = clamped.toFixed(1) + "%";
+    bar.style.width = Math.min(100, clamped).toFixed(1) + "%";
+    bar.style.background = col;
+  }
+  function recalcSim() {
+    var load = Number(document.getElementById("simLoad").value) / 100.0;
+    var light = Number(document.getElementById("simLight").value) / 100.0;
+    var shift3p = Number(document.getElementById("sim3p").value) / 100.0;
+    document.getElementById("simLoadVal").textContent = Math.round(load * 100) + "%";
+    document.getElementById("simLightVal").textContent = Math.round(light * 100) + "%";
+    document.getElementById("sim3pVal").textContent = Math.round(shift3p * 100) + "%";
+
+    // Shifting to lightweight cuts burn weight by up to 55%
+    var lightFactor = 1.0 - 0.55 * light;
+    var g5Add = BASE.g5_burn * BASE.g5_rem_h * load * lightFactor * (1.0 - shift3p);
+    var g1Add = BASE.g1_burn * BASE.g1_rem_h * load * lightFactor * (1.0 - shift3p);
+    var p5Add = (BASE.p5_burn * BASE.p5_rem_h * load * lightFactor) + (BASE.g5_burn * BASE.g5_rem_h * load * shift3p * 0.9);
+    var p1Add = (BASE.p1_burn * BASE.p1_rem_h * load * lightFactor) + (BASE.g1_burn * BASE.g1_rem_h * load * shift3p * 0.9);
+
+    setGauge("simG5", "simG5Bar", BASE.g5_used + g5Add);
+    setGauge("simG1", "simG1Bar", BASE.g1_used + g1Add);
+    setGauge("simP5", "simP5Bar", BASE.p5_used + p5Add);
+    setGauge("simP1", "simP1Bar", BASE.p1_used + p1Add);
+  }
+  ["simLoad", "simLight", "sim3p"].forEach(function(id) {
+    document.getElementById(id).addEventListener("input", recalcSim);
+  });
+  document.getElementById("simReset").addEventListener("click", function() {
+    document.getElementById("simLoad").value = 100;
+    document.getElementById("simLight").value = 0;
+    document.getElementById("sim3p").value = 0;
+    recalcSim();
+  });
+  recalcSim();
+})();
+</script>
+</body>
+</html>
