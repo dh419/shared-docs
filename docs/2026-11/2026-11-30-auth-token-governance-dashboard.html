@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E" />
+  <title>인증 · 토큰 거버넌스 대시보드 (2026-11-30)</title>
+  <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <style>
+    :root {
+      --bg: #0F172A;
+      --card: #192134;
+      --muted-bg: #10192E;
+      --elevated: #1E293B;
+      --primary: #1E3A5F;
+      --primary-light: #38BDF8;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.16);
+      --accent-text: #34D399;
+      --warning: #D97706;
+      --warning-soft: rgba(217, 119, 6, 0.16);
+      --warning-text: #FBBF24;
+      --danger: #DC2626;
+      --danger-soft: rgba(220, 38, 38, 0.16);
+      --danger-text: #F87171;
+      --info: #0284C7;
+      --info-soft: rgba(56, 189, 248, 0.14);
+      --info-text: #38BDF8;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --shadow: 0 8px 24px rgba(2, 6, 23, 0.35);
+      --popover-bg: #162033;
+      --ring: #38BDF8;
+      --font-sans: 'Pretendard', 'Fira Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    [data-theme="light"] {
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --muted-bg: #F1F5F9;
+      --elevated: #E2E8F0;
+      --primary: #1E3A5F;
+      --primary-light: #0369A1;
+      --accent: #047857;
+      --accent-soft: #ECFDF5;
+      --accent-text: #065F46;
+      --warning: #B45309;
+      --warning-soft: #FFFBEB;
+      --warning-text: #92400E;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-text: #991B1B;
+      --info: #0369A1;
+      --info-soft: #F0F9FF;
+      --info-text: #075985;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --popover-bg: #FFFFFF;
+      --ring: #0369A1;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: var(--primary-light);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 20px 56px;
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .top-header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      background: var(--muted-bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .meta-pill.secure {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: rgba(5, 150, 105, 0.3);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--muted-bg);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+    .theme-btn:hover {
+      background: var(--elevated);
+    }
+
+    /* Section */
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px 22px;
+      margin-bottom: 20px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .section-desc {
+      margin: 4px 0 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 180ms ease, transform 180ms ease;
+    }
+
+    .kpi-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .kpi-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .kpi-icon.info { background: var(--info-soft); color: var(--info-text); }
+    .kpi-icon.ok { background: var(--accent-soft); color: var(--accent-text); }
+    .kpi-icon.warn { background: var(--warning-soft); color: var(--warning-text); }
+    .kpi-icon.danger { background: var(--danger-soft); color: var(--danger-text); }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Topology SVG Container */
+    .topology-wrap {
+      background: var(--muted-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .topology-svg {
+      display: block;
+      width: 100%;
+      min-width: 780px;
+      height: auto;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-swatch {
+      width: 26px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .swatch-sa { background: #10B981; }
+    .swatch-oauth-risk {
+      background: repeating-linear-gradient(90deg, #EF4444 0, #EF4444 6px, transparent 6px, transparent 10px);
+      height: 3px;
+    }
+    .swatch-spread { background: #F59E0B; }
+    .swatch-local { background: #38BDF8; }
+
+    /* Interactive Table Controls */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .search-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 320px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 260px;
+      max-width: 420px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px 8px 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--muted-bg);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .reset-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--muted-bg);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 160ms ease;
+    }
+    .reset-btn:hover {
+      background: var(--elevated);
+    }
+
+    .meta-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .result-counter {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .page-size-select {
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--muted-bg);
+      color: var(--text);
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    /* Table Wrapper & Sticky Filters */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--muted-bg);
+      position: relative;
+    }
+
+    table.data-table {
+      width: 100%;
+      min-width: 1060px;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 12px 12px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.data-table thead th {
+      background: var(--elevated);
+      font-weight: 700;
+      font-size: 0.81rem;
+      color: var(--text);
+      white-space: nowrap;
+      position: relative;
+    }
+
+    table.data-table tbody tr {
+      background: var(--card);
+      transition: background-color 140ms ease;
+    }
+
+    table.data-table tbody tr:hover {
+      background: var(--muted-bg);
+    }
+
+    .th-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .column-filter-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 30px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.81rem;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+    .column-filter-trigger:hover {
+      background: var(--muted-bg);
+      border-color: var(--border-strong);
+    }
+    .column-filter-trigger.active {
+      background: var(--info-soft);
+      color: var(--info-text);
+      border-color: var(--info);
+    }
+
+    .filter-count {
+      display: none;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--info);
+      color: #FFFFFF;
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+    }
+    .filter-count.visible {
+      display: inline-block;
+    }
+
+    .filter-popover {
+      position: fixed;
+      z-index: 999;
+      min-width: 220px;
+      max-width: 290px;
+      max-height: 320px;
+      overflow-y: auto;
+      background: var(--popover-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+      padding: 10px;
+      display: none;
+    }
+    .filter-popover.open {
+      display: block;
+    }
+    .popover-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .popover-clear-col {
+      background: transparent;
+      border: none;
+      color: var(--primary-light);
+      font-size: 0.74rem;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .popover-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .popover-option:hover {
+      background: var(--muted-bg);
+    }
+    .popover-option label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex: 1;
+    }
+    .popover-opt-count {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Badges & Chips */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--accent-soft); color: var(--accent-text); }
+    .badge-warn { background: var(--warning-soft); color: var(--warning-text); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger-text); }
+    .badge-info { background: var(--info-soft); color: var(--info-text); }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .chip {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.74rem;
+      background: var(--muted-bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .asset-name {
+      font-weight: 700;
+      color: var(--text);
+      display: block;
+      margin-bottom: 2px;
+    }
+    .asset-key {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .page-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-btn {
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--muted-bg);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .page-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Audit Findings Cards */
+    .findings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .finding-card {
+      background: var(--muted-bg);
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+    }
+    .finding-card.critical { border-left-color: var(--danger); }
+    .finding-card.warning { border-left-color: var(--warning); }
+    .finding-card.info { border-left-color: var(--info); }
+
+    .finding-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .finding-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .finding-body {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .finding-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+    .finding-list li {
+      margin-bottom: 4px;
+    }
+
+    .compare-mini {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.8rem;
+    }
+    .compare-mini th, .compare-mini td {
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+    .compare-mini th {
+      background: var(--card);
+      font-weight: 700;
+    }
+
+    /* Renewal Timeline */
+    .renewal-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .renewal-col {
+      background: var(--muted-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+
+    .renewal-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .renewal-item {
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 0.81rem;
+    }
+    .renewal-item:last-child {
+      margin-bottom: 0;
+    }
+    .renewal-item strong {
+      display: block;
+      font-size: 0.83rem;
+      margin-bottom: 2px;
+    }
+    .renewal-item span {
+      color: var(--text-muted);
+      display: block;
+      font-size: 0.77rem;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .renewal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 12px 12px 40px; }
+      .top-header { padding: 16px; }
+      .section { padding: 16px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .findings-grid { grid-template-columns: 1fr; }
+      .renewal-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div>
+        <div class="brand-row">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <h1>인증 · 토큰 거버넌스 대시보드</h1>
+        </div>
+        <p class="subtitle">로컬 PC (.auth · ~/.clasprc · .env), MCP 서버, Apps Script, GitHub Secrets 전체 인증 자산 점검 및 주기 갱신 가이드</p>
+        <div class="header-meta">
+          <span class="meta-pill">점검 기준: 2026-11-30 KST</span>
+          <span class="meta-pill">점검 범위: 로컬 · MCP 3종 · Apps Script 2개 · GitHub 4개 레포</span>
+          <span class="meta-pill secure">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            실제 시크릿·계정값 비공개 마스킹 적용 (Zero-Leak)
+          </span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggle" class="theme-btn" type="button" aria-label="테마 전환">
+          <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <span id="themeLabel">라이트 모드</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="핵심 요약 지표">
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">총 인증 자산</span>
+          <span class="kpi-icon info" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6M7 16h8"/></svg>
+          </span>
+        </div>
+        <div class="kpi-value">14종</div>
+        <div class="kpi-sub">로컬 · MCP · Apps Script · GitHub</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">정상 운영</span>
+          <span class="kpi-icon ok" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+        </div>
+        <div class="kpi-value">7종</div>
+        <div class="kpi-sub">Service Account · Notion · KRX 등</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">주의 · 비효율</span>
+          <span class="kpi-icon warn" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </span>
+        </div>
+        <div class="kpi-value">5종</div>
+        <div class="kpi-sub">7일 OAuth · 중복 키 · 3-5곳 분산</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">즉시 정리 대상</span>
+          <span class="kpi-icon danger" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          </span>
+        </div>
+        <div class="kpi-value">2종</div>
+        <div class="kpi-sub">만료 OAuth · 미사용 평문 비밀번호</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">긴급 갱신 · 최다 분산</span>
+          <span class="kpi-icon info" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+        </div>
+        <div class="kpi-value">1종 / 5곳</div>
+        <div class="kpi-sub">7일 OAuth 1종 · GEMINI_API_KEY 5곳</div>
+      </article>
+    </section>
+
+    <!-- Auth Topology Diagram -->
+    <section class="section" aria-labelledby="topologyHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="topologyHeading" class="section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="6" height="6" rx="1"/><rect x="16" y="3" width="6" height="6" rx="1"/><rect x="9" y="15" width="6" height="6" rx="1"/><path d="M5 9v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M12 14v1"/></svg>
+            인증 · 토큰 연결 토폴로지
+          </h2>
+          <p class="section-desc">저장소 계층(로컬 · MCP · Apps Script · GitHub Secrets)과 외부 서비스·자동화 파이프라인 간 인증 흐름</p>
+        </div>
+      </div>
+
+      <div class="topology-wrap" role="region" aria-label="인증 연결 토폴로지 다이어그램" tabindex="0">
+        <svg class="topology-svg" viewBox="0 0 1120 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="저장소 계층에서 외부 API 서비스로의 인증 경로 다이어그램">
+          <defs>
+            <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 8 5 L 0 9 z" fill="#10B981" />
+            </marker>
+            <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 8 5 L 0 9 z" fill="#EF4444" />
+            </marker>
+            <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 8 5 L 0 9 z" fill="#F59E0B" />
+            </marker>
+            <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 8 5 L 0 9 z" fill="#38BDF8" />
+            </marker>
+          </defs>
+
+          <!-- Column Headers -->
+          <text x="24" y="26" font-size="12" font-weight="700" fill="currentColor" opacity="0.72">1. 저장소 계층 (CREDENTIAL STORES)</text>
+          <text x="415" y="26" font-size="12" font-weight="700" fill="currentColor" opacity="0.72">2. 인증 방식 및 전파 경로</text>
+          <text x="790" y="26" font-size="12" font-weight="700" fill="currentColor" opacity="0.72">3. 연결 서비스 · 워크로드</text>
+
+          <!-- Left Nodes: Storage Layer -->
+          <g transform="translate(24,48)">
+            <rect width="310" height="82" rx="10" fill="var(--card)" stroke="#38BDF8" stroke-width="1.5"/>
+            <text x="16" y="26" font-size="14" font-weight="700" fill="currentColor">로컬 PC 저장소</text>
+            <text x="16" y="46" font-size="11.5" fill="var(--text-muted)">F:\CLI\.auth\* (14개 파일)</text>
+            <text x="16" y="64" font-size="11.5" fill="var(--text-muted)">~/.clasprc.json · kimcp\.env</text>
+          </g>
+
+          <g transform="translate(24,148)">
+            <rect width="310" height="78" rx="10" fill="var(--card)" stroke="#38BDF8" stroke-width="1.5"/>
+            <text x="16" y="26" font-size="14" font-weight="700" fill="currentColor">MCP 서버 레이어</text>
+            <text x="16" y="45" font-size="11.5" fill="var(--text-muted)">google-workspace · github · kimcp</text>
+            <text x="16" y="63" font-size="11.5" fill="var(--text-muted)">mcp_config.json · 로컬 스크립트 연동</text>
+          </g>
+
+          <g transform="translate(24,244)">
+            <rect width="310" height="78" rx="10" fill="var(--card)" stroke="#F59E0B" stroke-width="1.5"/>
+            <text x="16" y="26" font-size="14" font-weight="700" fill="currentColor">Apps Script Properties</text>
+            <text x="16" y="45" font-size="11.5" fill="var(--text-muted)">Code.gs (GH_TOKEN)</text>
+            <text x="16" y="63" font-size="11.5" fill="var(--text-muted)">NotionSync.gs (NOTION · GEMINI)</text>
+          </g>
+
+          <g transform="translate(24,340)">
+            <rect width="310" height="82" rx="10" fill="var(--card)" stroke="#EF4444" stroke-width="1.5"/>
+            <text x="16" y="26" font-size="14" font-weight="700" fill="currentColor">GitHub Secrets (4개 레포)</text>
+            <text x="16" y="46" font-size="11.5" fill="var(--text-muted)">3개 Public 레포: GDRIVE_SA_KEY (무기한)</text>
+            <text x="16" y="64" font-size="11.5" fill="#F87171">notion-meeting-sync: GDRIVE_OAUTH_JSON (7일)</text>
+          </g>
+
+          <!-- Right Nodes: Services & Workloads -->
+          <g transform="translate(790,44)">
+            <rect width="306" height="70" rx="10" fill="var(--card)" stroke="#10B981" stroke-width="1.5"/>
+            <text x="16" y="25" font-size="14" font-weight="700" fill="currentColor">Google Workspace (Drive · Docs · Gmail)</text>
+            <text x="16" y="44" font-size="11.5" fill="var(--text-muted)">shared-docs · stock · weekend (SA 무기한)</text>
+            <text x="16" y="60" font-size="11.5" fill="#F87171">회의록 파이프라인 · MCP (Testing OAuth)</text>
+          </g>
+
+          <g transform="translate(790,130)">
+            <rect width="306" height="68" rx="10" fill="var(--card)" stroke="#F59E0B" stroke-width="1.5"/>
+            <text x="16" y="25" font-size="14" font-weight="700" fill="currentColor">Notion DB (회의록 · DOOKI 위키)</text>
+            <text x="16" y="44" font-size="11.5" fill="var(--text-muted)">NOTION_TOKEN (3곳 분산: 로컬·GS·Actions)</text>
+            <text x="16" y="60" font-size="11.5" fill="var(--text-muted)">로컬 DOOKI 스크립트 24건 + 30분 동기화</text>
+          </g>
+
+          <g transform="translate(790,214)">
+            <rect width="306" height="68" rx="10" fill="var(--card)" stroke="#F59E0B" stroke-width="1.5"/>
+            <text x="16" y="25" font-size="14" font-weight="700" fill="currentColor">Gemini API (AI 요약 · 브리핑 · 큐레이터)</text>
+            <text x="16" y="44" font-size="11.5" fill="var(--text-muted)">GEMINI_API_KEY (5곳 분산 저장)</text>
+            <text x="16" y="60" font-size="11.5" fill="#FBBF24">weekend-curator에 구 GEMINI_API 중복</text>
+          </g>
+
+          <g transform="translate(790,298)">
+            <rect width="306" height="62" rx="10" fill="var(--card)" stroke="#F59E0B" stroke-width="1.5"/>
+            <text x="16" y="24" font-size="14" font-weight="700" fill="currentColor">GitHub Actions / Pages / clasp</text>
+            <text x="16" y="43" font-size="11.5" fill="var(--text-muted)">GH_TOKEN (repo, workflow · 3곳 분산)</text>
+          </g>
+
+          <g transform="translate(790,374)">
+            <rect width="306" height="54" rx="10" fill="var(--card)" stroke="#38BDF8" stroke-width="1.5"/>
+            <text x="16" y="22" font-size="13.5" font-weight="700" fill="currentColor">Kakao · Naver · KRX · Confluence</text>
+            <text x="16" y="40" font-size="11" fill="var(--text-muted)">kimcp MCP · daily-stock · weekend-curator · 위키</text>
+          </g>
+
+          <!-- Connector Paths -->
+          <!-- Local / MCP -> Google Workspace (blue) -->
+          <path d="M 334 185 C 510 185, 580 78, 782 78" fill="none" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr-blue)"/>
+          <!-- GitHub SA -> Google Workspace (green solid) -->
+          <path d="M 334 364 C 520 364, 590 66, 782 66" fill="none" stroke="#10B981" stroke-width="2.4" marker-end="url(#arr-green)"/>
+          <!-- GitHub OAuth 7d -> Google Workspace (red dashed) -->
+          <path d="M 334 398 C 545 398, 610 92, 782 92" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#arr-red)"/>
+
+          <!-- Notion (amber) -->
+          <path d="M 334 275 C 520 275, 620 162, 782 162" fill="none" stroke="#F59E0B" stroke-width="2" marker-end="url(#arr-amber)"/>
+          <path d="M 334 378 C 560 378, 650 176, 782 176" fill="none" stroke="#F59E0B" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+
+          <!-- Gemini 5-way (amber) -->
+          <path d="M 334 292 C 530 292, 620 245, 782 245" fill="none" stroke="#F59E0B" stroke-width="2" marker-end="url(#arr-amber)"/>
+          <path d="M 334 390 C 565 390, 640 258, 782 258" fill="none" stroke="#F59E0B" stroke-width="2" marker-end="url(#arr-amber)"/>
+
+          <!-- GitHub PAT (amber) -->
+          <path d="M 334 260 C 530 260, 620 325, 782 325" fill="none" stroke="#F59E0B" stroke-width="2" marker-end="url(#arr-amber)"/>
+
+          <!-- External APIs (blue) -->
+          <path d="M 334 102 C 560 102, 630 400, 782 400" fill="none" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+
+          <!-- Edge Callout Pills -->
+          <g transform="translate(462,54)">
+            <rect width="206" height="24" rx="12" fill="var(--card)" stroke="#10B981" stroke-width="1.2"/>
+            <text x="103" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#10B981">SA 키 (3개 레포 · 무기한)</text>
+          </g>
+
+          <g transform="translate(462,102)">
+            <rect width="228" height="24" rx="12" fill="var(--card)" stroke="#EF4444" stroke-width="1.2"/>
+            <text x="114" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#F87171">Testing OAuth (회의록 · 7일 만료 위험)</text>
+          </g>
+
+          <g transform="translate(476,222)">
+            <rect width="198" height="24" rx="12" fill="var(--card)" stroke="#F59E0B" stroke-width="1.2"/>
+            <text x="99" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#FBBF24">다중 분산 키 (3-5곳 동기화 필요)</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="legend-row">
+        <span class="legend-item"><span class="legend-swatch swatch-sa"></span> Service Account (자동 만료 없음)</span>
+        <span class="legend-item"><span class="legend-swatch swatch-oauth-risk"></span> OAuth 7일 만료 위험 (점선 · Testing 모드)</span>
+        <span class="legend-item"><span class="legend-swatch swatch-spread"></span> 다중 분산 API Key / PAT (교체 시 일괄 업데이트 필요)</span>
+        <span class="legend-item"><span class="legend-swatch swatch-local"></span> 로컬 PC · MCP 연동 경로</span>
+      </div>
+    </section>
+
+    <!-- Inventory Table -->
+    <section class="section" aria-labelledby="inventoryHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="inventoryHeading" class="section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            전체 인증 자산 인벤토리 (14종)
+          </h2>
+          <p class="section-desc">컬럼 헤더의 필터 버튼과 검색창으로 상태·인증 유형·갱신 주기·사용 레이어별 필터링 가능</p>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="search-group">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="searchInput" class="search-input" type="search" placeholder="자산명, 저장 위치, 레포, 활용 도구 검색..." aria-label="인증 자산 검색" />
+          </div>
+          <button id="resetFiltersBtn" class="reset-btn" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            필터 초기화
+          </button>
+        </div>
+
+        <div class="meta-controls">
+          <span id="resultCount" class="result-counter" aria-live="polite">총 14 / 14건 표시</span>
+          <label for="pageSizeSelect" class="sr-only" style="position:absolute;left:-9999px;">페이지당 행 수</label>
+          <select id="pageSizeSelect" class="page-size-select" aria-label="페이지당 행 수">
+            <option value="25" selected>25행씩 보기</option>
+            <option value="50">50행씩 보기</option>
+            <option value="100">100행씩 보기</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap" role="region" aria-label="인증 및 토큰 현황 테이블" tabindex="0">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>인증 자산</th>
+              <th>
+                <button class="column-filter-trigger" type="button" data-filter="type" aria-expanded="false">
+                  인증 유형 <span class="filter-count"></span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+              </th>
+              <th>
+                <button class="column-filter-trigger" type="button" data-filter="status" aria-expanded="false">
+                  상태 <span class="filter-count"></span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+              </th>
+              <th>
+                <button class="column-filter-trigger" type="button" data-filter="layers" aria-expanded="false">
+                  사용 레이어 <span class="filter-count"></span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+              </th>
+              <th>저장 위치 (Blast Radius)</th>
+              <th>활용 도구 / 워크플로</th>
+              <th>
+                <button class="column-filter-trigger" type="button" data-filter="renewal" aria-expanded="false">
+                  갱신 주기 <span class="filter-count"></span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+              </th>
+              <th>점검 메모</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryBody"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination-bar">
+        <span id="pageSummary">1-14 / 14건</span>
+        <div class="page-btns">
+          <button id="prevPageBtn" class="page-btn" type="button">이전</button>
+          <span id="pageInfo" class="mono">1 / 1</span>
+          <button id="nextPageBtn" class="page-btn" type="button">다음</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inefficiency & Risk Audit -->
+    <section class="section" aria-labelledby="findingsHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="findingsHeading" class="section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            비효율 · 보안 리스크 감사 소견 (6건)
+          </h2>
+          <p class="section-desc">장애 재발 방지와 단일 원천(Single Source of Truth) 확보를 위한 우선순위별 점검 결과</p>
+        </div>
+      </div>
+
+      <div class="findings-grid">
+        <article class="finding-card critical">
+          <div class="finding-head">
+            <h3 class="finding-title">1. notion-meeting-sync 7일 OAuth 만료 리스크</h3>
+            <span class="badge badge-danger">CRITICAL</span>
+          </div>
+          <p class="finding-body">
+            다른 3개 GitHub 레포(`daily-stock-brief`, `shared-docs`, `weekend-curator`)는 무기한 Service Account(`GDRIVE_SA_KEY`)를 쓰는 반면, 회의록 파이프라인만 개인 Testing OAuth(`GDRIVE_OAUTH_JSON`)를 사용해 7일마다 토큰이 만료됩니다. (2026-11-30 05:32·09:03 실패 원인)
+          </p>
+          <table class="compare-mini">
+            <thead>
+              <tr><th>해결 대안</th><th>만료 문제</th><th>휴지통 이동 / Docs 쓰기</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>안 A: GCP OAuth Production 전환</td><td>해결 (무기한)</td><td>기존 휴지통(`trashed=True`) 그대로 유지</td></tr>
+              <tr><td>안 B: `Meetings/` SA 공유 + `processed/` 이동</td><td>해결 (전 레포 SA 단일화)</td><td>SA는 타인 소유 파일 휴지통 불가 → `processed/` 폴더 이동으로 변경 필요</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="finding-card warning">
+          <div class="finding-head">
+            <h3 class="finding-title">2. weekend-curator 중복 시크릿 (GEMINI_API vs GEMINI_API_KEY)</h3>
+            <span class="badge badge-warn">WARNING</span>
+          </div>
+          <p class="finding-body">
+            `weekend-curator` 레포에 구 명칭 `GEMINI_API`(11-13)와 신 명칭 `GEMINI_API_KEY`(11-24)가 함께 등록되어 워크플로에서 fallback 표현식으로 이중 참조 중입니다. 키 교체 시 한쪽만 바뀌면 혼선 위험이 있습니다.
+          </p>
+          <ul class="finding-list">
+            <li>조치: `generate_dashboard.yml` · `test_grounding.yml`을 `secrets.GEMINI_API_KEY`로 단일화한 뒤 구 `GEMINI_API` 시크릿 삭제</li>
+          </ul>
+        </article>
+
+        <article class="finding-card warning">
+          <div class="finding-head">
+            <h3 class="finding-title">3. Kakao 키 동일 파일 중복 + kimcp/.env 삼중 보관</h3>
+            <span class="badge badge-warn">WARNING</span>
+          </div>
+          <p class="finding-body">
+            SHA-256 대조 결과 `.auth/kakao_api_key.txt`와 `.auth/kakao_rest_api_key.txt`는 바이트 단위로 완전히 동일한 키입니다. 동시에 `kimcp/.env`와 `weekend-curator` Secret에도 별도 저장되어 있습니다.
+          </p>
+          <ul class="finding-list">
+            <li>조치: 참조 0건인 `kakao_api_key.txt` 삭제하고 `kakao_rest_api_key.txt`로 단일화 (재발급 시 `kimcp/.env` · GitHub 동시 갱신)</li>
+          </ul>
+        </article>
+
+        <article class="finding-card critical">
+          <div class="finding-head">
+            <h3 class="finding-title">4. 만료 · 미사용 레거시 자격증명 3건 방치</h3>
+            <span class="badge badge-danger">CLEANUP</span>
+          </div>
+          <p class="finding-body">
+            로컬 `.auth` 폴더에 이미 만료되었거나 코드에서 전혀 쓰이지 않는 자격증명 3건이 남아 있어 공격 표면만 넓히고 있습니다.
+          </p>
+          <ul class="finding-list">
+            <li>`gdrive-credentials.json` (2026-10-24, 7일 수명 만료 완료 — `google-workspace` MCP로 대체됨)</li>
+            <li>`tcafe.credentials.json` (10-25, 코드 참조 0건 — 평문 ID/PW 즉시 폐기 권장)</li>
+            <li>`gmail.credentials.json` (10-28, `google-workspace` MCP와 기능 중복 — 레거시 청소 스크립트 미사용 시 앱 비밀번호 폐기)</li>
+          </ul>
+        </article>
+
+        <article class="finding-card warning">
+          <div class="finding-head">
+            <h3 class="finding-title">5. 핵심 키 다중 분산 저장 (교체 시 동기화 부담)</h3>
+            <span class="badge badge-warn">BLAST RADIUS</span>
+          </div>
+          <p class="finding-body">
+            단일 키가 로컬·Apps Script·GitHub 여러 곳에 복제되어 있어, 키 유출/만료 시 전수 동기화가 필요합니다.
+          </p>
+          <ul class="finding-list">
+            <li><strong>GEMINI_API_KEY (5곳)</strong>: `.auth`, `NotionSync.gs`, GitHub 3개 레포 (4개 시크릿 슬롯)</li>
+            <li><strong>GH_TOKEN (3곳)</strong>: `.auth/github_token.txt`, `Code.gs`, `mcp_config.json` (`github` MCP)</li>
+            <li><strong>NOTION_TOKEN (3곳)</strong>: `.auth/notion_token.txt`, `NotionSync.gs`, `notion-meeting-sync` Secret</li>
+            <li><strong>GDRIVE_SA_KEY (4곳)</strong>: `.auth/gdrive-sa-key.json`, GitHub Public 레포 3곳</li>
+          </ul>
+        </article>
+
+        <article class="finding-card info">
+          <div class="finding-head">
+            <h3 class="finding-title">6. 공개 레포(weekend-curator) 개인정보 설정 시크릿 분리 인지</h3>
+            <span class="badge badge-info">GOVERNANCE</span>
+          </div>
+          <p class="finding-body">
+            `weekend-curator`는 Public 저장소이므로 출발지·가족정보 5개(`HOME_ADDRESS`, `HOME_COORDS`, `FAMILY_PROFILE`, `BOY_BIRTH_YEAR`, `GIRL_BIRTH_YEAR`)를 GitHub Secrets로 잘 보호하고 있습니다. 이는 외부 API 키와 성격이 다른 프라이버시 시크릿이므로 로그/아티팩트 출력 금지 원칙만 유지하면 됩니다.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Periodic Renewal & Rotation Timeline -->
+    <section class="section" aria-labelledby="renewalHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="renewalHeading" class="section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            주기별 토큰 갱신 · 정리 캘린더
+          </h2>
+          <p class="section-desc">만료 위험도에 따른 갱신 주기와 교체 시 동시 반영해야 하는 저장소 목록</p>
+        </div>
+      </div>
+
+      <div class="renewal-grid">
+        <div class="renewal-col">
+          <div class="renewal-col-head">
+            <span>즉시 정리 (1회성)</span>
+            <span class="badge badge-danger">2-4건</span>
+          </div>
+          <div class="renewal-item">
+            <strong>gdrive-credentials.json 삭제</strong>
+            <span>2026-10-24 만료 완료 · 대체 완료</span>
+          </div>
+          <div class="renewal-item">
+            <strong>tcafe.credentials.json 폐기</strong>
+            <span>미사용 평문 ID/PW 파일</span>
+          </div>
+          <div class="renewal-item">
+            <strong>kakao_api_key.txt 삭제</strong>
+            <span>kakao_rest_api_key.txt와 100% 중복</span>
+          </div>
+          <div class="renewal-item">
+            <strong>weekend-curator GEMINI_API 삭제</strong>
+            <span>워크플로 단일화 후 구 시크릿 제거</span>
+          </div>
+        </div>
+
+        <div class="renewal-col">
+          <div class="renewal-col-head">
+            <span>7일 주기 긴급</span>
+            <span class="badge badge-danger">~2026-12-07</span>
+          </div>
+          <div class="renewal-item">
+            <strong>GDRIVE_OAUTH_JSON / workspace-mcp</strong>
+            <span>2026-11-30 갱신 완료 · Testing 모드 특성상 약 7일(12-07 전후) 만료 위험</span>
+            <span>권장: GCP OAuth Production 전환 또는 회의록 파이프라인 SA 전환으로 무기한화</span>
+          </div>
+        </div>
+
+        <div class="renewal-col">
+          <div class="renewal-col-head">
+            <span>90-180일 주기</span>
+            <span class="badge badge-warn">2027-02 – 05</span>
+          </div>
+          <div class="renewal-item">
+            <strong>GitHub Classic PAT (repo, workflow)</strong>
+            <span>2026-11-07 등록(현재 무기한) · 보안상 90-180일 로테이션 권장</span>
+            <span>교체 시 3곳: .auth · Code.gs · mcp_config.json</span>
+          </div>
+          <div class="renewal-item">
+            <strong>clasp OAuth (~/.clasprc.json)</strong>
+            <span>2026-11-27 갱신 · 장기 미사용 시 `clasp login` 재인증</span>
+          </div>
+        </div>
+
+        <div class="renewal-col">
+          <div class="renewal-col-head">
+            <span>연 1회 정기 점검</span>
+            <span class="badge badge-ok">2027-10 – 11</span>
+          </div>
+          <div class="renewal-item">
+            <strong>Confluence Cloud API Token</strong>
+            <span>2026-10-28 발급 → 2027-10 전 Atlassian 1년 만료 대비 갱신</span>
+          </div>
+          <div class="renewal-item">
+            <strong>GCP Service Account · Notion · Gemini</strong>
+            <span>SA 키(4곳) · Notion(3곳) · Gemini(5곳) 일괄 로테이션</span>
+          </div>
+          <div class="renewal-item">
+            <strong>KRX Open API Key</strong>
+            <span>2026-11-27 등록 → KRX 포털 연 1회 유효기간 점검</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      Generated 2026-11-30 KST · Auth &amp; Token Governance Audit (dh419/shared-docs, noindex/nofollow, secret-redacted)
+    </p>
+  </div>
+
+  <!-- Shared Floating Filter Popover -->
+  <div id="filterPopover" class="filter-popover" role="dialog" aria-label="열 필터"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var INVENTORY = [
+        {
+          name: "Google OAuth (Workspace)",
+          key: ".auth/workspace-mcp/<account>.json · GDRIVE_OAUTH_JSON",
+          type: "OAuth 2.0 (User)",
+          status: "주의",
+          statusClass: "badge-warn",
+          layers: ["로컬 PC", "MCP", "GitHub Actions"],
+          storage: "로컬 workspace-mcp (21 스코프), GitHub notion-meeting-sync Secret (11-30 갱신)",
+          tools: "google-workspace MCP, ingest_meeting.py, 로컬 Drive/Docs 스크립트",
+          renewal: "7일 만료 위험",
+          renewalClass: "badge-danger",
+          notes: "Testing 모드 7일 강제 만료(11/30 05:32·09:03 실패 원인). Production 전환 또는 SA 전환 필요"
+        },
+        {
+          name: "Google Service Account",
+          key: ".auth/gdrive-sa-key.json · GDRIVE_SA_KEY",
+          type: "Service Account",
+          status: "정상",
+          statusClass: "badge-ok",
+          layers: ["로컬 PC", "GitHub Actions"],
+          storage: "로컬 .auth/gdrive-sa-key.json (11-14), GitHub 3개 레포 (daily-stock, shared-docs, weekend)",
+          tools: "sync_from_gdrive.py, sync_shared_docs.yml, generate_dashboard.yml",
+          renewal: "연 1회 권장",
+          renewalClass: "badge-ok",
+          notes: "자동 만료 없는 키 기반 인증. 회의록 레포와 인증 방식 이원화 상태"
+        },
+        {
+          name: "Google OAuth Client 설정",
+          key: ".auth/gcp-oauth.keys.json",
+          type: "OAuth Client",
+          status: "정상",
+          statusClass: "badge-ok",
+          layers: ["로컬 PC", "MCP"],
+          storage: "로컬 .auth/gcp-oauth.keys.json (2026-10-24, mcp-gdrive-512605)",
+          tools: "google-workspace MCP (GOOGLE_CLIENT_SECRET_PATH), .system/check_gdrive.py",
+          renewal: "무기한",
+          renewalClass: "badge-ok",
+          notes: "workspace-mcp와 동일 GCP 프로젝트 클라이언트 공유"
+        },
+        {
+          name: "Google Drive 레거시 OAuth",
+          key: ".auth/gdrive-credentials.json",
+          type: "OAuth 2.0 (User)",
+          status: "정리 대상",
+          statusClass: "badge-danger",
+          layers: ["로컬 PC"],
+          storage: "로컬 .auth/gdrive-credentials.json (2026-10-24 만료)",
+          tools: "구 .system/check_gdrive.py, sync-dashboards.ps1 (drive.readonly)",
+          renewal: "만료됨",
+          renewalClass: "badge-danger",
+          notes: "refresh_token 7일(604,799초) 수명 경과로 이미 만료. google-workspace MCP로 대체됨"
+        },
+        {
+          name: "Apps Script CLI (clasp)",
+          key: "~/.clasprc.json",
+          type: "OAuth 2.0 (CLI)",
+          status: "정상",
+          statusClass: "badge-ok",
+          layers: ["로컬 PC", "Apps Script"],
+          storage: "사용자 홈 ~/.clasprc.json (2026-11-27 갱신)",
+          tools: "clasp push -f (gdrive-github-bridge, notion-sync 배포)",
+          renewal: "장기 미사용 시 재인증",
+          renewalClass: "badge-ok",
+          notes: "clasp 공용 OAuth 클라이언트 사용, 액세스 토큰 1시간 자동 갱신"
+        },
+        {
+          name: "GitHub Classic PAT",
+          key: ".auth/github_token.txt · GH_TOKEN · github MCP",
+          type: "Classic PAT",
+          status: "주의",
+          statusClass: "badge-warn",
+          layers: ["로컬 PC", "MCP", "Apps Script"],
+          storage: "3곳 분산: .auth (11-07), Code.gs 속성 (GH_TOKEN), mcp_config.json",
+          tools: "git push, gh CLI, Code.gs workflow_dispatch, github MCP",
+          renewal: "90-180일 권장",
+          renewalClass: "badge-warn",
+          notes: "repo + workflow 스코프, 만료일 없음. 보안상 90-180일 주기 로테이션 및 3곳 동시 교체 필요"
+        },
+        {
+          name: "Notion Integration Token",
+          key: ".auth/notion_token.txt · NOTION_TOKEN",
+          type: "API Token",
+          status: "정상",
+          statusClass: "badge-ok",
+          layers: ["로컬 PC", "Apps Script", "GitHub Actions"],
+          storage: "3곳 분산: .auth (11-14), notion-meeting-sync Secret, NotionSync.gs 속성",
+          tools: "ingest_meeting.py, NotionSync.gs, DookiSync.gs, 로컬 DOOKI·회의록 스크립트 24건",
+          renewal: "연 1회 권장",
+          renewalClass: "badge-ok",
+          notes: "교체 시 로컬·GitHub·Apps Script 3곳을 동시에 업데이트해야 무중단 유지"
+        },
+        {
+          name: "Gemini API Key",
+          key: ".auth/gemini_api_key.txt · GEMINI_API_KEY (+구 GEMINI_API)",
+          type: "API Key",
+          status: "비효율",
+          statusClass: "badge-warn",
+          layers: ["로컬 PC", "Apps Script", "GitHub Actions"],
+          storage: "5곳 분산: .auth (11-17), NotionSync.gs, GitHub 3개 레포 4개 슬롯",
+          tools: "ingest_meeting.py, NotionSync.gs, daily-stock-brief, weekend-curator",
+          renewal: "연 1회 권장",
+          renewalClass: "badge-ok",
+          notes: "weekend-curator에 GEMINI_API_KEY와 구 GEMINI_API가 중복 존재 — 단일화 후 삭제 필요"
+        },
+        {
+          name: "Kakao REST API Key",
+          key: ".auth/kakao_rest_api_key.txt ≡ kakao_api_key.txt",
+          type: "API Key",
+          status: "비효율",
+          statusClass: "badge-warn",
+          layers: ["로컬 PC", "MCP", "GitHub Actions"],
+          storage: "중복 저장: .auth 내 동일 키 파일 2개, kimcp/.env, weekend-curator Secret",
+          tools: "kimcp MCP (장소·길찾기), weekend-curator (generate_dashboard.yml)",
+          renewal: "무기한",
+          renewalClass: "badge-ok",
+          notes: "kakao_api_key.txt는 kakao_rest_api_key.txt와 SHA-256 완전 동일 (삭제 권장)"
+        },
+        {
+          name: "Naver Search API",
+          key: ".auth/naver_api_keys.json · kimcp/.env",
+          type: "Client ID/Secret",
+          status: "정상",
+          statusClass: "badge-ok",
+          layers: ["로컬 PC", "MCP", "GitHub Actions"],
+          storage: ".auth 백업 (11-24), kimcp/.env, weekend-curator Secrets (ID/Secret)",
+          tools: "kimcp MCP (네이버 블로그/뉴스 검색), weekend-curator",
+          renewal: "무기한",
+          renewalClass: "badge-ok",
+          notes: "런타임은 kimcp/.env와 GitHub Secrets 사용 (.auth는 백업본 역할)"
+        },
+        {
+          name: "KRX Open API Key",
+          key: ".auth/krx_api_key.txt · KRX_API_KEY",
+          type: "API Key",
+          status: "정상",
+          statusClass: "badge-ok",
+          layers: ["로컬 PC", "GitHub Actions"],
+          storage: ".auth/krx_api_key.txt (11-27), daily-stock-brief Secret",
+          tools: "daily-stock-brief (scripts/quant_engine.py 시세/지수 데이터)",
+          renewal: "연 1회 권장",
+          renewalClass: "badge-ok",
+          notes: "2026-11-27 신규 등록. KRX Open API 포털 승인·유효기간 연 1회 확인"
+        },
+        {
+          name: "Confluence Cloud API Token",
+          key: ".auth/confluence_auth.json",
+          type: "Basic Auth (API Token)",
+          status: "정상",
+          statusClass: "badge-ok",
+          layers: ["로컬 PC"],
+          storage: ".auth/confluence_auth.json (2026-10-28)",
+          tools: ".system/confluence_manager.py, confluence-cloud-manager 스킬",
+          renewal: "연 1회 권장",
+          renewalClass: "badge-ok",
+          notes: "Atlassian 신형 API 토큰 1년 만료 정책 대비 2027-10 이전 점검 권장"
+        },
+        {
+          name: "Gmail App Password",
+          key: ".auth/gmail.credentials.json",
+          type: "App Password",
+          status: "비효율",
+          statusClass: "badge-warn",
+          layers: ["로컬 PC"],
+          storage: ".auth/gmail.credentials.json (2026-10-28)",
+          tools: ".system/gmail_cleaner.py (IMAP 메일 정리)",
+          renewal: "계정 PW 변경 시",
+          renewalClass: "badge-warn",
+          notes: "google-workspace MCP와 기능 중복 — 청소 스크립트 미사용 시 Google 계정에서 폐기 권장"
+        },
+        {
+          name: "외부 사이트 평문 계정",
+          key: ".auth/tcafe.credentials.json",
+          type: "Plaintext ID/PW",
+          status: "정리 대상",
+          statusClass: "badge-danger",
+          layers: ["로컬 PC"],
+          storage: ".auth/tcafe.credentials.json (2026-10-25)",
+          tools: "코드·스킬 참조 0건 (현재 미사용)",
+          renewal: "즉시 폐기",
+          renewalClass: "badge-danger",
+          notes: "평문 비밀번호가 로컬에 미사용 상태로 방치됨. 삭제 권장"
+        }
+      ];
+
+      var state = {
+        search: "",
+        pageSize: 25,
+        page: 1,
+        filters: {
+          type: new Set(),
+          status: new Set(),
+          layers: new Set(),
+          renewal: new Set()
+        },
+        openCol: null
+      };
+
+      var tbody = document.getElementById("inventoryBody");
+      var searchInput = document.getElementById("searchInput");
+      var resetBtn = document.getElementById("resetFiltersBtn");
+      var pageSizeSelect = document.getElementById("pageSizeSelect");
+      var resultCountEl = document.getElementById("resultCount");
+      var pageSummaryEl = document.getElementById("pageSummary");
+      var pageInfoEl = document.getElementById("pageInfo");
+      var prevPageBtn = document.getElementById("prevPageBtn");
+      var nextPageBtn = document.getElementById("nextPageBtn");
+      var popover = document.getElementById("filterPopover");
+      var triggers = Array.prototype.slice.call(document.querySelectorAll(".column-filter-trigger"));
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getFilteredRows() {
+        var q = state.search.trim().toLowerCase();
+        return INVENTORY.filter(function (row) {
+          if (state.filters.type.size > 0 && !state.filters.type.has(row.type)) return false;
+          if (state.filters.status.size > 0 && !state.filters.status.has(row.status)) return false;
+          if (state.filters.renewal.size > 0 && !state.filters.renewal.has(row.renewal)) return false;
+          if (state.filters.layers.size > 0) {
+            var hit = row.layers.some(function (ly) { return state.filters.layers.has(ly); });
+            if (!hit) return false;
+          }
+          if (q) {
+            var haystack = [
+              row.name,
+              row.key,
+              row.type,
+              row.status,
+              row.layers.join(" "),
+              row.storage,
+              row.tools,
+              row.renewal,
+              row.notes
+            ].join(" ").toLowerCase();
+            if (haystack.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function updateTriggerBadges() {
+        triggers.forEach(function (btn) {
+          var col = btn.getAttribute("data-filter");
+          var cnt = state.filters[col].size;
+          var badge = btn.querySelector(".filter-count");
+          if (cnt > 0) {
+            btn.classList.add("active");
+            badge.textContent = cnt;
+            badge.classList.add("visible");
+          } else {
+            btn.classList.remove("active");
+            badge.textContent = "";
+            badge.classList.remove("visible");
+          }
+          btn.setAttribute("aria-expanded", state.openCol === col ? "true" : "false");
+        });
+      }
+
+      function renderTable() {
+        var rows = getFilteredRows();
+        var total = rows.length;
+        var totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+        if (state.page > totalPages) state.page = totalPages;
+
+        var startIdx = (state.page - 1) * state.pageSize;
+        var endIdx = Math.min(total, startIdx + state.pageSize);
+        var pageRows = rows.slice(startIdx, endIdx);
+
+        resultCountEl.textContent = "총 " + total + " / " + INVENTORY.length + "건 표시";
+        pageSummaryEl.textContent = total === 0 ? "0건" : (startIdx + 1) + "-" + endIdx + " / " + total + "건";
+        pageInfoEl.textContent = state.page + " / " + totalPages;
+        prevPageBtn.disabled = state.page <= 1;
+        nextPageBtn.disabled = state.page >= totalPages;
+
+        if (pageRows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--text-muted);">조건에 일치하는 인증 자산이 없습니다. 필터를 초기화해 주세요.</td></tr>';
+        } else {
+          tbody.innerHTML = pageRows.map(function (r) {
+            var layerChips = r.layers.map(function (ly) {
+              return '<span class="chip">' + escapeHtml(ly) + '</span>';
+            }).join("");
+            return (
+              "<tr>" +
+                '<td><span class="asset-name">' + escapeHtml(r.name) + '</span><span class="asset-key">' + escapeHtml(r.key) + "</span></td>" +
+                '<td><span class="mono">' + escapeHtml(r.type) + "</span></td>" +
+                '<td><span class="badge ' + r.statusClass + '">' + escapeHtml(r.status) + "</span></td>" +
+                '<td><div class="chip-list">' + layerChips + "</div></td>" +
+                "<td>" + escapeHtml(r.storage) + "</td>" +
+                "<td>" + escapeHtml(r.tools) + "</td>" +
+                '<td><span class="badge ' + r.renewalClass + '">' + escapeHtml(r.renewal) + "</span></td>" +
+                "<td>" + escapeHtml(r.notes) + "</td>" +
+              "</tr>"
+            );
+          }).join("");
+        }
+
+        updateTriggerBadges();
+      }
+
+      function getColumnValueCounts(col) {
+        var counts = new Map();
+        INVENTORY.forEach(function (row) {
+          if (col === "layers") {
+            row.layers.forEach(function (ly) {
+              counts.set(ly, (counts.get(ly) || 0) + 1);
+            });
+          } else {
+            var val = row[col];
+            counts.set(val, (counts.get(val) || 0) + 1);
+          }
+        });
+        return counts;
+      }
+
+      function openPopover(btn, col) {
+        if (state.openCol === col && popover.classList.contains("open")) {
+          closePopover();
+          return;
+        }
+        state.openCol = col;
+        var counts = getColumnValueCounts(col);
+        var selected = state.filters[col];
+
+        var html = '<div class="popover-title"><span>필터 선택</span><button type="button" class="popover-clear-col">해제</button></div>';
+        counts.forEach(function (cnt, val) {
+          var checked = selected.has(val) ? " checked" : "";
+          var id = "fopt_" + col + "_" + val.replace(/[^a-zA-Z0-9가-힣]/g, "_");
+          html +=
+            '<div class="popover-option">' +
+              '<label for="' + id + '">' +
+                '<input type="checkbox" id="' + id + '" value="' + escapeHtml(val) + '"' + checked + " />" +
+                "<span>" + escapeHtml(val) + "</span>" +
+              "</label>" +
+              '<span class="popover-opt-count">' + cnt + "</span>" +
+            "</div>";
+        });
+        popover.innerHTML = html;
+        popover.classList.add("open");
+
+        var rect = btn.getBoundingClientRect();
+        var top = Math.min(window.innerHeight - 260, rect.bottom + 6);
+        var left = Math.min(window.innerWidth - 250, Math.max(8, rect.left));
+        popover.style.top = top + "px";
+        popover.style.left = left + "px";
+
+        popover.querySelector(".popover-clear-col").addEventListener("click", function () {
+          state.filters[col].clear();
+          state.page = 1;
+          renderTable();
+          closePopover();
+        });
+
+        Array.prototype.forEach.call(popover.querySelectorAll('input[type="checkbox"]'), function (cb) {
+          cb.addEventListener("change", function () {
+            if (cb.checked) state.filters[col].add(cb.value);
+            else state.filters[col].delete(cb.value);
+            state.page = 1;
+            renderTable();
+          });
+        });
+
+        updateTriggerBadges();
+      }
+
+      function closePopover() {
+        state.openCol = null;
+        popover.classList.remove("open");
+        updateTriggerBadges();
+      }
+
+      triggers.forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          openPopover(btn, btn.getAttribute("data-filter"));
+        });
+      });
+
+      document.addEventListener("click", function (e) {
+        if (popover.classList.contains("open") && !popover.contains(e.target)) {
+          closePopover();
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && popover.classList.contains("open")) {
+          closePopover();
+        }
+      });
+
+      searchInput.addEventListener("input", function () {
+        state.search = searchInput.value;
+        state.page = 1;
+        renderTable();
+      });
+
+      pageSizeSelect.addEventListener("change", function () {
+        state.pageSize = parseInt(pageSizeSelect.value, 10) || 25;
+        state.page = 1;
+        renderTable();
+      });
+
+      prevPageBtn.addEventListener("click", function () {
+        if (state.page > 1) {
+          state.page--;
+          renderTable();
+        }
+      });
+
+      nextPageBtn.addEventListener("click", function () {
+        state.page++;
+        renderTable();
+      });
+
+      resetBtn.addEventListener("click", function () {
+        state.search = "";
+        searchInput.value = "";
+        Object.keys(state.filters).forEach(function (k) { state.filters[k].clear(); });
+        state.page = 1;
+        closePopover();
+        renderTable();
+      });
+
+      // Theme toggle
+      var themeBtn = document.getElementById("themeToggle");
+      var themeLabel = document.getElementById("themeLabel");
+      var moonIcon = document.getElementById("themeIconMoon");
+      var sunIcon = document.getElementById("themeIconSun");
+
+      function syncThemeUI() {
+        var cur = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+        if (cur === "light") {
+          themeLabel.textContent = "다크 모드";
+          moonIcon.style.display = "inline";
+          sunIcon.style.display = "none";
+        } else {
+          themeLabel.textContent = "라이트 모드";
+          moonIcon.style.display = "none";
+          sunIcon.style.display = "inline";
+        }
+      }
+
+      themeBtn.addEventListener("click", function () {
+        var next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        syncThemeUI();
+      });
+
+      syncThemeUI();
+      renderTable();
+    })();
+  </script>
+</body>
+</html>
