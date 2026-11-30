@@ -21,9 +21,6 @@
       --warning: #D97706;
       --warning-soft: rgba(217, 119, 6, 0.16);
       --warning-text: #FBBF24;
-      --danger: #DC2626;
-      --danger-soft: rgba(220, 38, 38, 0.16);
-      --danger-text: #F87171;
       --info: #0284C7;
       --info-soft: rgba(56, 189, 248, 0.14);
       --info-text: #38BDF8;
@@ -53,9 +50,6 @@
       --warning: #B45309;
       --warning-soft: #FFFBEB;
       --warning-text: #92400E;
-      --danger: #B91C1C;
-      --danger-soft: #FEF2F2;
-      --danger-text: #991B1B;
       --info: #0369A1;
       --info-soft: #F0F9FF;
       --info-text: #075985;
@@ -562,7 +556,6 @@
     }
     .badge-ok { background: var(--accent-soft); color: var(--accent-text); }
     .badge-warn { background: var(--warning-soft); color: var(--warning-text); }
-    .badge-danger { background: var(--danger-soft); color: var(--danger-text); }
     .badge-info { background: var(--info-soft); color: var(--info-text); }
 
     .mono { font-family: var(--font-mono); font-size: 0.79rem; }
@@ -619,7 +612,7 @@
       border-radius: var(--radius-sm);
       padding: 16px 18px;
     }
-    .finding-card.done { border-left-color: var(--accent); }
+    .finding-card.ok { border-left-color: var(--accent); }
     .finding-card.warning { border-left-color: var(--warning); }
     .finding-card.info { border-left-color: var(--info); }
 
@@ -639,7 +632,7 @@
 
     .renewal-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
     }
 
@@ -717,10 +710,10 @@
           </span>
           <h1>인증 · 토큰 거버넌스 대시보드</h1>
         </div>
-        <p class="subtitle">1·2단계 정비 완료 기준(SA 통합 · 중복/만료/미사용 정리 완료) — 로컬 PC, MCP 서버, Apps Script, GitHub Secrets 전체 인증 현황</p>
+        <p class="subtitle">로컬 PC (.auth · ~/.clasprc · .env), MCP 서버, Apps Script, GitHub Secrets 전체 인증 자산 및 주기별 관리 현황</p>
         <div class="header-meta">
-          <span class="meta-pill">최종 갱신: 2026-11-30 KST (1·2단계 반영)</span>
-          <span class="meta-pill">점검 범위: 로컬 · MCP 3종 · Apps Script 2개 · GitHub 4개 레포</span>
+          <span class="meta-pill">기준일: 2026-11-30 KST</span>
+          <span class="meta-pill">관리 범위: 로컬 · MCP 3종 · Apps Script 2개 · GitHub 4개 레포</span>
           <span class="meta-pill secure">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             실제 시크릿·계정값 비공개 마스킹 (Zero-Leak)
@@ -740,13 +733,13 @@
     <section class="kpi-grid" aria-label="핵심 요약 지표">
       <article class="kpi-card">
         <div class="kpi-top">
-          <span class="kpi-label">총 인증 자산</span>
+          <span class="kpi-label">활성 인증 자산</span>
           <span class="kpi-icon info" aria-hidden="true">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6M7 16h8"/></svg>
           </span>
         </div>
         <div class="kpi-value">11종</div>
-        <div class="kpi-sub">불필요·만료·중복 4종 정리 완료</div>
+        <div class="kpi-sub">로컬 · MCP · Apps Script · GitHub</div>
       </article>
 
       <article class="kpi-card">
@@ -757,7 +750,7 @@
           </span>
         </div>
         <div class="kpi-value">9종</div>
-        <div class="kpi-sub">SA 전 레포 통일 · Gemini·Kakao 정리</div>
+        <div class="kpi-sub">Service Account · Notion · Gemini 등</div>
       </article>
 
       <article class="kpi-card">
@@ -768,29 +761,29 @@
           </span>
         </div>
         <div class="kpi-value">2종</div>
-        <div class="kpi-sub">로컬 workspace-mcp · GitHub PAT</div>
+        <div class="kpi-sub">로컬 MCP OAuth · GitHub PAT</div>
       </article>
 
       <article class="kpi-card">
         <div class="kpi-top">
-          <span class="kpi-label">즉시 정리 대상</span>
-          <span class="kpi-icon ok" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          </span>
-        </div>
-        <div class="kpi-value">0종</div>
-        <div class="kpi-sub">만료·중복·평문 2단계 전량 정리</div>
-      </article>
-
-      <article class="kpi-card">
-        <div class="kpi-top">
-          <span class="kpi-label">GitHub Actions SA 통일</span>
+          <span class="kpi-label">GitHub Actions 인증</span>
           <span class="kpi-icon ok" aria-hidden="true">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           </span>
         </div>
         <div class="kpi-value">4 / 4 레포</div>
-        <div class="kpi-sub">Actions 7일 OAuth 만료 리스크 해소</div>
+        <div class="kpi-sub">무기한 Service Account 단일화</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">최다 분산 키</span>
+          <span class="kpi-icon info" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+        </div>
+        <div class="kpi-value">5곳</div>
+        <div class="kpi-sub">GDRIVE_SA_KEY · GEMINI_API_KEY</div>
       </article>
     </section>
 
@@ -800,9 +793,9 @@
         <div>
           <h2 id="topologyHeading" class="section-title">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="6" height="6" rx="1"/><rect x="16" y="3" width="6" height="6" rx="1"/><rect x="9" y="15" width="6" height="6" rx="1"/><path d="M5 9v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M12 14v1"/></svg>
-            인증 · 토큰 연결 토폴로지 (정비 완료)
+            인증 · 토큰 연결 토폴로지
           </h2>
-          <p class="section-desc">4개 GitHub 레포 전체가 무기한 Service Account로 단일화되었으며, 로컬 MCP OAuth만 독립 운영됩니다.</p>
+          <p class="section-desc">저장소 계층(로컬 · MCP · Apps Script · GitHub Secrets)과 외부 서비스·자동화 파이프라인 간 인증 구조</p>
         </div>
       </div>
 
@@ -826,8 +819,8 @@
 
           <g transform="translate(24,48)">
             <rect width="310" height="82" rx="10" fill="var(--card)" stroke="#38BDF8" stroke-width="1.5"/>
-            <text x="16" y="26" font-size="14" font-weight="700" fill="currentColor">로컬 PC 저장소 (정리 완료)</text>
-            <text x="16" y="46" font-size="11.5" fill="var(--text-muted)">F:\CLI\.auth\* (10개 파일 · 4종 삭제 완료)</text>
+            <text x="16" y="26" font-size="14" font-weight="700" fill="currentColor">로컬 PC 저장소</text>
+            <text x="16" y="46" font-size="11.5" fill="var(--text-muted)">F:\CLI\.auth\* (10개 파일 · 1종 OAuth 상태)</text>
             <text x="16" y="64" font-size="11.5" fill="var(--text-muted)">~/.clasprc.json · kimcp\.env</text>
           </g>
 
@@ -835,28 +828,28 @@
             <rect width="310" height="78" rx="10" fill="var(--card)" stroke="#F59E0B" stroke-width="1.5"/>
             <text x="16" y="26" font-size="14" font-weight="700" fill="currentColor">MCP 서버 레이어</text>
             <text x="16" y="45" font-size="11.5" fill="var(--text-muted)">google-workspace · github · kimcp</text>
-            <text x="16" y="63" font-size="11.5" fill="#FBBF24">로컬 MCP OAuth만 Testing 7일 재인증 주의</text>
+            <text x="16" y="63" font-size="11.5" fill="#FBBF24">로컬 workspace-mcp (Testing 7일 재인증 주의)</text>
           </g>
 
           <g transform="translate(24,244)">
             <rect width="310" height="78" rx="10" fill="var(--card)" stroke="#F59E0B" stroke-width="1.5"/>
             <text x="16" y="26" font-size="14" font-weight="700" fill="currentColor">Apps Script Properties</text>
-            <text x="16" y="45" font-size="11.5" fill="var(--text-muted)">Code.gs v1.5 (GH_TOKEN + processed 30일)</text>
+            <text x="16" y="45" font-size="11.5" fill="var(--text-muted)">Code.gs (GH_TOKEN · processed 30일 정리)</text>
             <text x="16" y="63" font-size="11.5" fill="var(--text-muted)">NotionSync.gs (NOTION · GEMINI)</text>
           </g>
 
           <g transform="translate(24,340)">
             <rect width="310" height="82" rx="10" fill="var(--card)" stroke="#10B981" stroke-width="1.8"/>
-            <text x="16" y="26" font-size="14" font-weight="700" fill="currentColor">GitHub Secrets (4개 전 레포 SA 통일)</text>
-            <text x="16" y="46" font-size="11.5" fill="#34D399">4개 레포 모두 GDRIVE_SA_KEY (무기한)</text>
-            <text x="16" y="64" font-size="11.5" fill="var(--text-muted)">구 GDRIVE_OAUTH_JSON · GEMINI_API 삭제</text>
+            <text x="16" y="26" font-size="14" font-weight="700" fill="currentColor">GitHub Secrets (4개 레포)</text>
+            <text x="16" y="46" font-size="11.5" fill="#34D399">4개 전 레포 GDRIVE_SA_KEY (무기한)</text>
+            <text x="16" y="64" font-size="11.5" fill="var(--text-muted)">daily-stock · shared-docs · weekend · meeting</text>
           </g>
 
           <g transform="translate(790,44)">
             <rect width="306" height="70" rx="10" fill="var(--card)" stroke="#10B981" stroke-width="1.6"/>
             <text x="16" y="25" font-size="14" font-weight="700" fill="currentColor">Google Workspace (Drive · Docs · Gmail)</text>
-            <text x="16" y="44" font-size="11.5" fill="#34D399">GitHub 4개 전 레포 SA 무기한 (processed/ 이동)</text>
-            <text x="16" y="60" font-size="11.5" fill="var(--text-muted)">로컬 google-workspace MCP (Gmail 정리 포함)</text>
+            <text x="16" y="44" font-size="11.5" fill="#34D399">GitHub 4개 레포 SA 무기한 (processed/ 30일)</text>
+            <text x="16" y="60" font-size="11.5" fill="var(--text-muted)">로컬 google-workspace MCP (Gmail 포함)</text>
           </g>
 
           <g transform="translate(790,130)">
@@ -869,8 +862,8 @@
           <g transform="translate(790,214)">
             <rect width="306" height="68" rx="10" fill="var(--card)" stroke="#10B981" stroke-width="1.5"/>
             <text x="16" y="25" font-size="14" font-weight="700" fill="currentColor">Gemini API (AI 요약 · 브리핑 · 큐레이터)</text>
-            <text x="16" y="44" font-size="11.5" fill="var(--text-muted)">GEMINI_API_KEY (5곳 분산 · 명칭 단일화 완료)</text>
-            <text x="16" y="60" font-size="11.5" fill="#34D399">weekend-curator 구 GEMINI_API 삭제 완료</text>
+            <text x="16" y="44" font-size="11.5" fill="var(--text-muted)">GEMINI_API_KEY (5곳 분산 · 단일 시크릿명)</text>
+            <text x="16" y="60" font-size="11.5" fill="var(--text-muted)">로컬 · NotionSync.gs · GitHub 3개 레포</text>
           </g>
 
           <g transform="translate(790,298)">
@@ -882,29 +875,18 @@
           <g transform="translate(790,374)">
             <rect width="306" height="54" rx="10" fill="var(--card)" stroke="#10B981" stroke-width="1.5"/>
             <text x="16" y="22" font-size="13.5" font-weight="700" fill="currentColor">Kakao · Naver · KRX · Confluence</text>
-            <text x="16" y="40" font-size="11" fill="var(--text-muted)">중복 파일 정리 완료 · kimcp · stock · weekend</text>
+            <text x="16" y="40" font-size="11" fill="var(--text-muted)">kimcp MCP · daily-stock · weekend · 위키</text>
           </g>
 
-          <!-- MCP -> Google Workspace (amber dashed: local testing oauth) -->
           <path d="M 334 185 C 510 185, 580 86, 782 86" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr-amber)"/>
-          <!-- GitHub SA (all 4 repos) -> Google Workspace (green solid) -->
           <path d="M 334 368 C 520 368, 590 66, 782 66" fill="none" stroke="#10B981" stroke-width="2.6" marker-end="url(#arr-green)"/>
-
-          <!-- Notion (amber) -->
           <path d="M 334 275 C 520 275, 620 162, 782 162" fill="none" stroke="#F59E0B" stroke-width="2" marker-end="url(#arr-amber)"/>
           <path d="M 334 382 C 560 382, 650 176, 782 176" fill="none" stroke="#F59E0B" stroke-width="1.8" marker-end="url(#arr-amber)"/>
-
-          <!-- Gemini 5-way (amber) -->
           <path d="M 334 292 C 530 292, 620 245, 782 245" fill="none" stroke="#F59E0B" stroke-width="2" marker-end="url(#arr-amber)"/>
           <path d="M 334 394 C 565 394, 640 258, 782 258" fill="none" stroke="#F59E0B" stroke-width="2" marker-end="url(#arr-amber)"/>
-
-          <!-- GitHub PAT (amber) -->
           <path d="M 334 260 C 530 260, 620 325, 782 325" fill="none" stroke="#F59E0B" stroke-width="2" marker-end="url(#arr-amber)"/>
-
-          <!-- External APIs (blue) -->
           <path d="M 334 102 C 560 102, 630 400, 782 400" fill="none" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arr-blue)"/>
 
-          <!-- Callouts -->
           <g transform="translate(464,50)">
             <rect width="214" height="24" rx="12" fill="var(--card)" stroke="#10B981" stroke-width="1.3"/>
             <text x="107" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#10B981">SA 키 (4개 전 레포 · 무기한)</text>
@@ -936,9 +918,9 @@
         <div>
           <h2 id="inventoryHeading" class="section-title">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-            전체 인증 자산 인벤토리 (11종)
+            활성 인증 자산 인벤토리 (11종)
           </h2>
-          <p class="section-desc">정리 완료된 4종 제외 — 현재 활성 11종을 상태·유형·갱신 주기·레이어별로 필터링 가능</p>
+          <p class="section-desc">현재 운영 중인 11종 인증 자산을 상태·유형·갱신 주기·사용 레이어별로 필터링 가능</p>
         </div>
       </div>
 
@@ -996,7 +978,7 @@
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
                 </button>
               </th>
-              <th>점검 메모</th>
+              <th>운영 메모</th>
             </tr>
           </thead>
           <tbody id="inventoryBody"></tbody>
@@ -1013,74 +995,39 @@
       </div>
     </section>
 
-    <!-- Remediation & Governance Findings -->
+    <!-- Steady-state Governance Cards -->
     <section class="section" aria-labelledby="findingsHeading">
       <div class="section-head">
         <div>
           <h2 id="findingsHeading" class="section-title">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            정비 조치 완료 및 상시 거버넌스 항목 (6건)
+            운영 원칙 및 거버넌스 기준
           </h2>
-          <p class="section-desc">2026-11-30 1·2단계 조치를 통해 핵심 비효율 4건을 모두 해결했으며, 2건은 상시 관리 기준입니다.</p>
+          <p class="section-desc">무인 파이프라인 보안 경계, 분산 키 로테이션, 로컬 OAuth 관리 기준</p>
         </div>
       </div>
 
       <div class="findings-grid">
-        <article class="finding-card done">
+        <article class="finding-card ok">
           <div class="finding-head">
-            <h3 class="finding-title">1. notion-meeting-sync Service Account 통합 완료</h3>
-            <span class="badge badge-ok">DONE · 1단계 완료</span>
+            <h3 class="finding-title">1. GitHub Actions 4개 레포 Service Account 단일화</h3>
+            <span class="badge badge-ok">SERVICE ACCOUNT</span>
           </div>
           <p class="finding-body">
-            `Meetings/` 폴더를 SA에 공유하고 `ingest_meeting.py`·워크플로를 `GDRIVE_SA_KEY`로 전환해 4개 전 GitHub 레포가 무기한 인증으로 통일되었습니다.
+            `daily-stock-brief`, `shared-docs`, `weekend-curator`, `notion-meeting-sync` 4개 레포 모두 무기한 `GDRIVE_SA_KEY`로 Google Drive에 접근하며, 공유된 폴더만 최소 권한으로 제어합니다.
           </p>
           <ul class="finding-list">
-            <li>테스트 실행(#46339076256) 성공 후 구 `GDRIVE_OAUTH_JSON` 시크릿 삭제 완료</li>
-            <li>완료 파일은 `Meetings/processed/` 이동 → `Code.gs` v1.5가 30일 후 자동 휴지통 정리</li>
-          </ul>
-        </article>
-
-        <article class="finding-card done">
-          <div class="finding-head">
-            <h3 class="finding-title">2. weekend-curator 중복 시크릿 단일화 완료</h3>
-            <span class="badge badge-ok">DONE · 2단계 완료</span>
-          </div>
-          <p class="finding-body">
-            `generate_dashboard.yml` · `test_grounding.yml`을 `secrets.GEMINI_API_KEY` 단일 참조로 통일해 커밋·푸시하고, 구 `GEMINI_API` 시크릿을 삭제했습니다.
-          </p>
-        </article>
-
-        <article class="finding-card done">
-          <div class="finding-head">
-            <h3 class="finding-title">3. Kakao 키 중복 파일 정리 완료</h3>
-            <span class="badge badge-ok">DONE · 2단계 완료</span>
-          </div>
-          <p class="finding-body">
-            SHA-256 완전 중복이었던 `.auth/kakao_api_key.txt`를 삭제하고 `kakao_rest_api_key.txt` 1개로 단일화했습니다. (`kimcp/.env` · GitHub Secret과 연동)
-          </p>
-        </article>
-
-        <article class="finding-card done">
-          <div class="finding-head">
-            <h3 class="finding-title">4. 만료·미사용 자격증명 3종 삭제 완료</h3>
-            <span class="badge badge-ok">DONE · 2단계 완료</span>
-          </div>
-          <p class="finding-body">
-            `.auth`에서 아래 3개 불필요 파일을 전량 삭제했습니다. Gmail 정리는 앱 비밀번호 대신 `google-workspace` MCP(`search_gmail_messages` 등)로 대체 가능합니다.
-          </p>
-          <ul class="finding-list">
-            <li>`gdrive-credentials.json` (만료 OAuth), `tcafe.credentials.json` (미사용 평문), `gmail.credentials.json` (IMAP 앱 PW) 삭제 완료</li>
-            <li>권장: Google 계정 보안 설정에서 과거 발급한 Gmail 앱 비밀번호 자체도 폐기</li>
+            <li>`notion-meeting-sync` 완료 파일은 `Meetings/processed/`로 이동 → `Code.gs`가 30일 후 자동 휴지통 정리</li>
           </ul>
         </article>
 
         <article class="finding-card warning">
           <div class="finding-head">
-            <h3 class="finding-title">5. 핵심 키 다중 분산 저장 (교체 시 체크리스트)</h3>
+            <h3 class="finding-title">2. 핵심 키 다중 분산 저장 (교체 시 일괄 동기화)</h3>
             <span class="badge badge-warn">BLAST RADIUS</span>
           </div>
           <p class="finding-body">
-            유출·정기 교체 시 아래 저장소들을 한 번에 동기화해야 자동화 중단이 발생하지 않습니다.
+            보안 교체 또는 만료 시 아래 저장소를 함께 업데이트해야 서비스 중단 없이 유지됩니다.
           </p>
           <ul class="finding-list">
             <li><strong>GDRIVE_SA_KEY (5곳)</strong>: `.auth`, GitHub 4개 전 레포</li>
@@ -1090,13 +1037,27 @@
           </ul>
         </article>
 
-        <article class="finding-card info">
+        <article class="finding-card warning">
           <div class="finding-head">
-            <h3 class="finding-title">6. 공개 레포 프라이버시 &amp; 선택적 OAuth Production 전환</h3>
-            <span class="badge badge-info">GOVERNANCE</span>
+            <h3 class="finding-title">3. 로컬 Google OAuth (`workspace-mcp`) · Gmail 운영</h3>
+            <span class="badge badge-warn">OAUTH 2.0</span>
           </div>
           <p class="finding-body">
-            `weekend-curator`(Public)의 개인정보 시크릿 5종(`HOME_ADDRESS`, `HOME_COORDS`, `FAMILY_PROFILE`, `BOY_BIRTH_YEAR`, `GIRL_BIRTH_YEAR`)은 로그 출력 금지 원칙으로 분리 관리합니다. 로컬 `google-workspace` MCP도 7일 재인증을 없애려면 GCP 콘솔 OAuth 동의 화면을 `In Production`으로 게시하면 됩니다.
+            `google-workspace` MCP가 Drive·Docs·Gmail·Calendar를 OAuth로 통합 처리합니다. Gmail 검색·라벨·휴지통 정리도 앱 비밀번호 없이 MCP로 바로 수행합니다.
+          </p>
+          <ul class="finding-list">
+            <li>Testing 모드 특성상 로컬 MCP는 약 7일 주기 재인증 가능 (GitHub Actions에는 무영향)</li>
+            <li>GCP 콘솔 OAuth 동의 화면 `In Production` 게시 시 로컬 재인증도 영구 해소</li>
+          </ul>
+        </article>
+
+        <article class="finding-card info">
+          <div class="finding-head">
+            <h3 class="finding-title">4. 공개 레포 프라이버시 시크릿 분리 관리</h3>
+            <span class="badge badge-info">PRIVACY</span>
+          </div>
+          <p class="finding-body">
+            `weekend-curator`(Public)는 출발지·가족정보 5종(`HOME_ADDRESS`, `HOME_COORDS`, `FAMILY_PROFILE`, `BOY_BIRTH_YEAR`, `GIRL_BIRTH_YEAR`)을 GitHub Secrets로 격리해 워크플로 실행 중에만 주입하며, 로그·아티팩트 출력 금지 원칙을 유지합니다.
           </p>
         </article>
       </div>
@@ -1108,32 +1069,13 @@
         <div>
           <h2 id="renewalHeading" class="section-title">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            주기별 토큰 갱신 · 관리 캘린더
+            주기별 토큰 갱신 · 점검 캘린더
           </h2>
-          <p class="section-desc">정비 후 기준 — 무인 GitHub Actions는 전부 무기한(연 1회 권장)으로 전환되었고, 7일 주기는 로컬 MCP만 해당됩니다.</p>
+          <p class="section-desc">무인 GitHub Actions는 전원 무기한(연 1회 권장)으로 동작하며, 단기 주기는 로컬 MCP만 해당됩니다.</p>
         </div>
       </div>
 
       <div class="renewal-grid">
-        <div class="renewal-col">
-          <div class="renewal-col-head">
-            <span>정비 완료 (11-30)</span>
-            <span class="badge badge-ok">6건 완료</span>
-          </div>
-          <div class="renewal-item">
-            <strong>회의록 SA 전환 + OAuth 삭제</strong>
-            <span>4/4 레포 GDRIVE_SA_KEY 단일화 완료</span>
-          </div>
-          <div class="renewal-item">
-            <strong>GEMINI_API 구 시크릿 삭제</strong>
-            <span>weekend-curator GEMINI_API_KEY 단일화</span>
-          </div>
-          <div class="renewal-item">
-            <strong>로컬 불필요 파일 4종 삭제</strong>
-            <span>kakao 중복 · 만료 gdrive · tcafe · gmail</span>
-          </div>
-        </div>
-
         <div class="renewal-col">
           <div class="renewal-col-head">
             <span>로컬 7일 재인증 주의</span>
@@ -1141,24 +1083,24 @@
           </div>
           <div class="renewal-item">
             <strong>workspace-mcp (로컬 PC 전용)</strong>
-            <span>2026-11-30 갱신 · Testing 모드 특성상 약 7일 주기 재인증 가능 (12-07 전후)</span>
+            <span>Testing 모드 특성상 약 7일 주기 재인증 가능 (12-07 전후)</span>
             <span>GCP 콘솔 OAuth Production 게시 시 영구 해소</span>
           </div>
         </div>
 
         <div class="renewal-col">
           <div class="renewal-col-head">
-            <span>90-180일 주기</span>
+            <span>90-180일 주기 로테이션</span>
             <span class="badge badge-warn">2027-02 – 05</span>
           </div>
           <div class="renewal-item">
             <strong>GitHub Classic PAT (repo, workflow)</strong>
-            <span>2026-11-07 등록(현재 무기한) · 보안상 90-180일 로테이션 권장</span>
-            <span>교체 시 3곳: .auth · Code.gs · mcp_config.json</span>
+            <span>2026-11-07 발급(현재 무기한) · 보안상 90-180일 교체 권장</span>
+            <span>교체 대상 3곳: .auth · Code.gs · mcp_config.json</span>
           </div>
           <div class="renewal-item">
             <strong>clasp OAuth (`~/.clasprc.json`)</strong>
-            <span>2026-11-27 갱신 · 장기 미사용 시 `clasp login`</span>
+            <span>2026-11-27 갱신 · 장기 미사용 시 `clasp login` 재인증</span>
           </div>
         </div>
 
@@ -1184,7 +1126,7 @@
     </section>
 
     <p class="footer-note">
-      Updated 2026-11-30 KST · Auth &amp; Token Governance Audit (Post Stage 1 &amp; Stage 2 Remediation · noindex/nofollow · secret-redacted)
+      2026-11-30 KST · Auth &amp; Token Governance Dashboard (dh419/shared-docs · noindex/nofollow · secret-redacted)
     </p>
   </div>
 
@@ -1202,11 +1144,11 @@
           status: "정상",
           statusClass: "badge-ok",
           layers: ["로컬 PC", "GitHub Actions"],
-          storage: "5곳: .auth/gdrive-sa-key.json (11-14), GitHub 4개 전 레포 (daily-stock, shared-docs, weekend, notion-meeting-sync)",
+          storage: "5곳: .auth/gdrive-sa-key.json, GitHub 4개 전 레포 (daily-stock, shared-docs, weekend, notion-meeting-sync)",
           tools: "ingest_meeting.py, sync_from_gdrive.py, sync_shared_docs.yml, generate_dashboard.yml",
           renewal: "연 1회 권장",
           renewalClass: "badge-ok",
-          notes: "2026-11-30 전 레포 SA 100% 통일 완료 (Meetings/processed/ 이동 + Code.gs 30일 자동 휴지통)"
+          notes: "자동 만료 없는 최소 권한 공유 폴더 전용 계정 (회의록은 processed/ 이동 + Code.gs 30일 정리)"
         },
         {
           name: "Google OAuth (Workspace MCP)",
@@ -1215,11 +1157,11 @@
           status: "주의",
           statusClass: "badge-warn",
           layers: ["로컬 PC", "MCP"],
-          storage: "로컬 workspace-mcp (21 스코프, 11-30 갱신 · GitHub Secrets 제거 완료)",
+          storage: "로컬 workspace-mcp (21 스코프 · 로컬 전용)",
           tools: "google-workspace MCP (Drive/Docs/Gmail/Calendar), 로컬 유틸 스크립트",
           renewal: "7일 재인증 주의",
           renewalClass: "badge-warn",
-          notes: "GitHub Actions는 SA로 분리 완료. 로컬 MCP도 무기한화하려면 GCP 콘솔 OAuth Production 전환 권장"
+          notes: "Gmail 정리 포함 로컬 MCP 전용. GCP 콘솔 OAuth Production 전환 시 7일 재인증 해소"
         },
         {
           name: "Google OAuth Client 설정",
@@ -1228,7 +1170,7 @@
           status: "정상",
           statusClass: "badge-ok",
           layers: ["로컬 PC", "MCP"],
-          storage: "로컬 .auth/gcp-oauth.keys.json (2026-10-24, mcp-gdrive-512605)",
+          storage: "로컬 .auth/gcp-oauth.keys.json (mcp-gdrive-512605)",
           tools: "google-workspace MCP (GOOGLE_CLIENT_SECRET_PATH)",
           renewal: "무기한",
           renewalClass: "badge-ok",
@@ -1241,7 +1183,7 @@
           status: "정상",
           statusClass: "badge-ok",
           layers: ["로컬 PC", "Apps Script"],
-          storage: "사용자 홈 ~/.clasprc.json (2026-11-27 갱신)",
+          storage: "사용자 홈 ~/.clasprc.json",
           tools: "clasp push -f (gdrive-github-bridge, notion-sync 배포)",
           renewal: "장기 미사용 시 재인증",
           renewalClass: "badge-ok",
@@ -1254,7 +1196,7 @@
           status: "주의",
           statusClass: "badge-warn",
           layers: ["로컬 PC", "MCP", "Apps Script"],
-          storage: "3곳 분산: .auth (11-07), Code.gs 속성 (GH_TOKEN), mcp_config.json",
+          storage: "3곳 분산: .auth, Code.gs 속성 (GH_TOKEN), mcp_config.json",
           tools: "git push, gh CLI, Code.gs workflow_dispatch, github MCP",
           renewal: "90-180일 권장",
           renewalClass: "badge-warn",
@@ -1267,7 +1209,7 @@
           status: "정상",
           statusClass: "badge-ok",
           layers: ["로컬 PC", "Apps Script", "GitHub Actions"],
-          storage: "3곳 분산: .auth (11-14), notion-meeting-sync Secret, NotionSync.gs 속성",
+          storage: "3곳 분산: .auth, notion-meeting-sync Secret, NotionSync.gs 속성",
           tools: "ingest_meeting.py, NotionSync.gs, DookiSync.gs, 로컬 DOOKI·회의록 스크립트 24건",
           renewal: "연 1회 권장",
           renewalClass: "badge-ok",
@@ -1280,11 +1222,11 @@
           status: "정상",
           statusClass: "badge-ok",
           layers: ["로컬 PC", "Apps Script", "GitHub Actions"],
-          storage: "5곳 분산 (단일 명칭 통일): .auth (11-17), NotionSync.gs, GitHub 3개 레포",
+          storage: "5곳 분산: .auth, NotionSync.gs, GitHub 3개 레포 (daily-stock, meeting, weekend)",
           tools: "ingest_meeting.py, NotionSync.gs, daily-stock-brief, weekend-curator",
           renewal: "연 1회 권장",
           renewalClass: "badge-ok",
-          notes: "2026-11-30 weekend-curator 구 GEMINI_API 시크릿 삭제 및 명칭 단일화 완료"
+          notes: "모든 환경에서 GEMINI_API_KEY 단일 명칭으로 통합 운영"
         },
         {
           name: "Kakao REST API Key",
@@ -1297,7 +1239,7 @@
           tools: "kimcp MCP (장소·길찾기), weekend-curator (generate_dashboard.yml)",
           renewal: "무기한",
           renewalClass: "badge-ok",
-          notes: "2026-11-30 중복 파일 kakao_api_key.txt 삭제 완료"
+          notes: "로컬 MCP(.env)와 GitHub Actions에서 동일 REST API 키 활용"
         },
         {
           name: "Naver Search API",
@@ -1306,7 +1248,7 @@
           status: "정상",
           statusClass: "badge-ok",
           layers: ["로컬 PC", "MCP", "GitHub Actions"],
-          storage: ".auth 백업 (11-24), kimcp/.env, weekend-curator Secrets (ID/Secret)",
+          storage: ".auth 백업, kimcp/.env, weekend-curator Secrets (ID/Secret)",
           tools: "kimcp MCP (네이버 블로그/뉴스 검색), weekend-curator",
           renewal: "무기한",
           renewalClass: "badge-ok",
@@ -1319,11 +1261,11 @@
           status: "정상",
           statusClass: "badge-ok",
           layers: ["로컬 PC", "GitHub Actions"],
-          storage: ".auth/krx_api_key.txt (11-27), daily-stock-brief Secret",
+          storage: ".auth/krx_api_key.txt, daily-stock-brief Secret",
           tools: "daily-stock-brief (scripts/quant_engine.py 시세/지수 데이터)",
           renewal: "연 1회 권장",
           renewalClass: "badge-ok",
-          notes: "2026-11-27 신규 등록. KRX Open API 포털 승인·유효기간 연 1회 확인"
+          notes: "KRX Open API 포털 승인·유효기간 연 1회 확인"
         },
         {
           name: "Confluence Cloud API Token",
@@ -1332,7 +1274,7 @@
           status: "정상",
           statusClass: "badge-ok",
           layers: ["로컬 PC"],
-          storage: ".auth/confluence_auth.json (2026-10-28)",
+          storage: ".auth/confluence_auth.json",
           tools: ".system/confluence_manager.py, confluence-cloud-manager 스킬",
           renewal: "연 1회 권장",
           renewalClass: "badge-ok",
