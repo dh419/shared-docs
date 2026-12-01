@@ -2,7 +2,7 @@
   {
     "id": "usage-trend-latest",
     "month": "2026-12",
-    "date": "2026-12-01",
+    "date": "2026-12-02",
     "title": "AGY 모델별·시간별 Usage & 쿼터 트렌드 분석 (실시간)",
     "path": "docs/live/usage-trend-latest.html"
   },
